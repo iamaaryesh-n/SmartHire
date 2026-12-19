@@ -1,7 +1,8 @@
 import { ReactNode } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 
 import { api } from "./api/client";
+import Logo from "./components/Logo";
 import JobDetail from "./pages/JobDetail";
 import Jobs from "./pages/Jobs";
 import Login from "./pages/Login";
@@ -13,22 +14,27 @@ function Layout({ children }: { children: ReactNode }) {
   if (!token) return <Navigate to="/login" replace />;
 
   const deleteAll = async () => {
-    if (!window.confirm("Permanently delete your account, jobs and resumes?")) return;
+    if (!window.confirm("Delete your account, jobs, resumes and uploaded files? This cannot be undone.")) return;
     await api.deleteMe();
     logout();
     navigate("/login");
   };
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
-      <header className="mb-6 flex items-center justify-between">
-        <a href="/" className="text-xl font-bold">SmartHire</a>
-        <div className="flex gap-4 text-sm">
-          <button onClick={deleteAll} className="text-red-600 hover:underline">Delete my data</button>
-          <button onClick={logout} className="hover:underline">Log out</button>
+    <div className="min-h-screen">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <Link to="/" className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight">
+            <Logo className="size-6" />
+            SmartHire
+          </Link>
+          <nav className="flex items-center gap-5 text-sm">
+            <button onClick={logout} className="text-mute hover:text-ink">Log out</button>
+            <button onClick={() => void deleteAll()} className="text-miss hover:underline">Delete my data</button>
+          </nav>
         </div>
       </header>
-      {children}
+      <main className="mx-auto max-w-6xl px-6 py-10">{children}</main>
     </div>
   );
 }

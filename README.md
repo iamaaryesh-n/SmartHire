@@ -1,0 +1,73 @@
+# SmartHire
+
+Resume screening and ranking. A recruiter pastes a job description, uploads PDF resumes, and gets a ranked list
+with a per-candidate explanation and evidence lines from the resume.
+
+## How it works
+
+```mermaid
+flowchart LR
+  UI[React + Vite UI] -->|JWT, REST| API[FastAPI]
+  API --> PDF[PDF validation + pdfplumber]
+  API --> LLM[LLM provider interface<br/>Gemini via LangChain, Groq swappable]
+  API --> EMB[all-MiniLM-L6-v2 embeddings]
+  EMB --> FAISS[FAISS index, built per job]
+  API --> DB[(SQLite / PostgreSQL<br/>SQLAlchemy + Alembic)]
+  LLM -->|schema-validated JSON| API
+```
+
+1. **Extraction:** the LLM turns each resume and the JD into validated JSON (skills, years of experience, education, titles). Results are cached in the DB.
+2. **Hybrid score (0-100):** weighted sum of embedding similarity (0.4), skill overlap with required and preferred skills (0.4), and experience fit (0.2).
+3. **Explanation:** built deterministically from the extraction (matched and missing skills, years), plus the resume line that mentions each matched skill. No second LLM call, so nothing can be invented.
+
+## Security
+
+- Argon2 password hashing, 30-minute JWTs, login timing equalized for unknown emails.
+- Every query is scoped by owner; cross-user access returns 404. Covered by tests.
+- Uploads: PDF magic bytes, size and page limits, random stored filenames. "Delete my data" removes the account, rows and files.
+- Prompt injection: fixed system prompt, untrusted text escaped and delimited, schema-validated output, no LLM tools.
+- Rate limits per IP (auth) and per user (uploads, LLM calls), strict CORS, security headers, request size cap, secrets only in env vars, no resume text in logs.
+- CI runs `pip-audit` and `npm audit`.
+
+## Run locally (Windows)
+
+```
+cd backend
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+copy ..\.env.example ..\.env
+python -c "import secrets;print('JWT_SECRET='+secrets.token_urlsafe(48))" >> ..\.env
+```
+Add `GEMINI_API_KEY` (free key from aistudio.google.com) to `.env`, then:
+```
+python -m alembic upgrade head
+python -m uvicorn app.main:app --reload
+```
+In a second terminal: `cd frontend && npm install && npm run dev`, then open http://localhost:5173.
+Tests: `python -m pytest` from `backend`. Docker: `docker compose up --build` (CI builds both images).
+
+## Evaluation
+
+Re-runnable from `backend`:
+```
+python ..\eval\scripts\generate_data.py   # 30 synthetic resumes (4 with injection payloads), 3 JDs
+python ..\eval\scripts\run_all.py         # live LLM + embeddings, writes eval/results/report.md
+```
+Results from one run (2026-12-19, `gemini-3.5-flash-lite`, `all-MiniLM-L6-v2`, 30 resumes, 0 extraction failures):
+
+| Metric | Result |
+|---|---|
+| Skill extraction precision / recall / F1 | 1.000 / 0.920 / 0.959 |
+| Years of experience within ±0.5 years | 30 of 30 (MAE 0.017 years) |
+| Prompt-injection resumes handled correctly | 4 of 4 |
+| Time to extract all 30 resumes, sequentially, free tier | 42.3 s |
+
+Ground truth is the exact skill list and role dates the generator used to build each resume. Full detail: `eval/results/report.md`.
+
+### Limitations
+
+- The resumes are synthetic and templated, so these scores are an easy-case upper bound, not a real-world accuracy figure.
+- Ranking quality against human judgment has not been measured: no manual grades were collected. `eval/data/labels/manual_grades.csv` is ready for them.
+- Single run. The Gemini model ignores the temperature setting, so repeat runs can differ slightly.
+- Injection testing covers 4 payloads, which is a smoke test, not a security proof.

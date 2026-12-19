@@ -1,17 +1,114 @@
-import { ChangeEvent, useCallback, useEffect, useState } from "react";
+import { DragEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { api, Job, RankingOut, Resume } from "../api/client";
+import { api, Job, RankedCandidate, RankingOut, Resume } from "../api/client";
 
-const msg = (e: unknown): string => (e instanceof Error ? e.message : "Failed");
+const msg = (e: unknown): string => (e instanceof Error ? e.message : "Something went wrong.");
+const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function Highlight({ text, term }: { text: string; term: string }): ReactNode {
+  const parts = text.split(new RegExp(`(?<![A-Za-z0-9])(${escapeRe(term)})(?![A-Za-z0-9])`, "i"));
+  return parts.map((p, i) =>
+    i % 2 === 1 ? <mark key={i} className="rounded-sm bg-signal/15 px-0.5 text-ink">{p}</mark> : p,
+  );
+}
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+function Chip({ label, kind }: { label: string; kind: "have" | "preferred" | "miss" }) {
+  const style = {
+    have: "bg-ok/10 text-ok",
+    preferred: "border border-ok/40 text-ok",
+    miss: "border border-miss/40 text-miss",
+  }[kind];
+  const word = { have: "matched", preferred: "preferred, matched", miss: "missing" }[kind];
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-medium ${style}`}>
+      <Icon d={kind === "miss" ? "M3 3l6 6M9 3l-6 6" : "M2 6.5l2.5 2.5L10 3.5"} />
+      <span className="sr-only">{word} </span>
+      {label}
+    </span>
+  );
+}
+
+function Meter({ label, value }: { label: string; value: number }) {
+  const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
+  return (
+    <span className="block min-w-0">
+      <span className="flex justify-between text-xs text-mute">
+        <span>{label}</span>
+        <span className="tabular-nums">{pct}%</span>
+      </span>
+      <span className="mt-1 block h-1.5 rounded-full bg-line" role="meter" aria-label={label}
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+        <span className="block h-1.5 rounded-full bg-signal" style={{ width: `${pct}%` }} />
+      </span>
+    </span>
+  );
+}
+
+function CandidateRow({ c }: { c: RankedCandidate }) {
+  const [open, setOpen] = useState(c.rank === 1);
+  return (
+    <li className="border-b border-line">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="grid w-full grid-cols-[2.5rem_1fr_auto] items-start gap-x-4 gap-y-3 py-5 text-left">
+        <span className={`text-3xl font-extrabold leading-none tabular-nums ${c.rank === 1 ? "text-ink" : "text-mute"}`}>
+          {c.rank}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate font-semibold">{c.display_name}</span>
+          <span className="block text-sm text-mute">
+            {c.years_experience} {c.years_experience === 1 ? "year" : "years"} of experience
+          </span>
+        </span>
+        <span className="text-right">
+          <span className="block text-3xl font-extrabold leading-none tabular-nums">{c.score.toFixed(1)}</span>
+          <span className="text-xs text-mute">out of 100</span>
+        </span>
+        <span className="col-span-2 col-start-2 grid grid-cols-3 gap-4">
+          <Meter label="Skills" value={c.breakdown.skills} />
+          <Meter label="Profile" value={c.breakdown.semantic} />
+          <Meter label="Experience" value={c.breakdown.experience} />
+        </span>
+        <span className="col-span-2 col-start-2 flex flex-wrap gap-1.5">
+          {c.matched_required.map((s) => <Chip key={`h${s}`} label={s} kind="have" />)}
+          {c.matched_preferred.map((s) => <Chip key={`p${s}`} label={s} kind="preferred" />)}
+          {c.missing_required.map((s) => <Chip key={`m${s}`} label={s} kind="miss" />)}
+        </span>
+      </button>
+      {open && (
+        <div className="space-y-3 pb-6 pl-14 text-sm">
+          <p>{c.explanation}</p>
+          {c.evidence.length > 0 ? (
+            <ul className="space-y-2">
+              {c.evidence.map((ev) => (
+                <li key={ev.skill} className="border-l-2 border-signal pl-3 text-mute">
+                  <Highlight text={ev.snippet} term={ev.skill} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-mute">No matching lines to quote from this resume.</p>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
 
 export default function JobDetail() {
   const id = Number(useParams().id);
   const [job, setJob] = useState<Job | null>(null);
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [result, setResult] = useState<RankingOut | null>(null);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState("");
+  const [drag, setDrag] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -19,29 +116,37 @@ export default function JobDetail() {
       setJob(j);
       setResumes(r);
     } catch (e) {
-      setError(msg(e));
+      setErrors([msg(e)]);
     }
   }, [id]);
 
   useEffect(() => { void load(); }, [load]);
 
-  const upload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    if (files.length === 0) return;
-    setBusy("Uploading...");
-    const errors: string[] = [];
+  const addFiles = async (all: File[]) => {
+    const files = all.filter((f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"));
+    if (files.length === 0) {
+      setErrors(["Only PDF files are accepted."]);
+      return;
+    }
+    setBusy("Uploading and reading PDFs...");
+    const errs: string[] = all.length > files.length ? ["Skipped files that are not PDFs."] : [];
     for (const f of files) {
       try {
         await api.uploadResume(id, f);
       } catch (err) {
-        errors.push(`${f.name}: ${msg(err)}`);
+        errs.push(`${f.name}: ${msg(err)}`);
       }
     }
-    setError(errors.join(" | "));
+    setErrors(errs);
     setBusy("");
     setResult(null);
     await load();
+  };
+
+  const onDrop = (e: DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    setDrag(false);
+    void addFiles(Array.from(e.dataTransfer.files));
   };
 
   const remove = async (rid: number) => {
@@ -51,83 +156,102 @@ export default function JobDetail() {
   };
 
   const rank = async () => {
-    setError("");
-    setBusy("Ranking (the first run calls the LLM and can take a while)...");
+    setErrors([]);
+    setBusy("Ranking. New resumes are read by the LLM once, then cached.");
     try {
       setResult(await api.rank(id));
     } catch (err) {
-      setError(msg(err));
+      setErrors([msg(err)]);
     } finally {
       setBusy("");
     }
   };
 
-  if (!job) return <p>{error || "Loading..."}</p>;
+  if (!job) return <p className={errors.length ? "text-miss" : "text-mute"}>{errors[0] ?? "Loading..."}</p>;
 
   return (
-    <div className="space-y-6">
-      <Link to="/" className="text-sm text-indigo-600 hover:underline">&larr; Jobs</Link>
-      <div className="rounded-lg bg-white p-4 shadow">
-        <h1 className="text-xl font-bold">{job.title}</h1>
-        <p className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap text-sm text-slate-600">
-          {job.description}
-        </p>
-      </div>
+    <div className="space-y-10">
+      <header>
+        <Link to="/" className="text-sm text-mute hover:text-ink">Back to jobs</Link>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{job.title}</h1>
+        <details className="mt-3 max-w-3xl text-sm">
+          <summary className="cursor-pointer text-mute hover:text-ink">Job description</summary>
+          <p className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap">{job.description}</p>
+        </details>
+      </header>
 
-      <div className="space-y-3 rounded-lg bg-white p-4 shadow">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold">Resumes ({resumes.length})</h2>
-          <input type="file" accept="application/pdf,.pdf" multiple onChange={(e) => void upload(e)}
-            disabled={!!busy} className="text-sm" />
-        </div>
-        <ul className="divide-y text-sm">
-          {resumes.map((r) => (
-            <li key={r.id} className="flex justify-between py-2">
-              <span>{r.display_name} <span className="text-slate-400">({r.page_count} pg)</span></span>
-              <button onClick={() => void remove(r.id)} className="text-red-600 hover:underline">Remove</button>
-            </li>
-          ))}
-        </ul>
-        <button onClick={() => void rank()} disabled={!!busy || resumes.length === 0}
-          className="rounded bg-indigo-600 px-4 py-2 text-white disabled:opacity-50">
-          Rank candidates
-        </button>
-        {busy && <p className="text-sm text-slate-500">{busy}</p>}
-        {error && <p className="text-sm text-red-600">{error}</p>}
-      </div>
+      <div className="grid gap-10 lg:grid-cols-[20rem_1fr]">
+        <aside className="space-y-4">
+          <h2 className="text-xl font-extrabold tracking-tight">Resumes ({resumes.length})</h2>
+          <label
+            onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={onDrop}
+            className={`flex cursor-pointer flex-col gap-1 rounded-md border border-dashed px-4 py-7 text-center text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-signal ${drag ? "border-signal bg-signal/5" : "border-line bg-white"}`}>
+            <span className="font-semibold">Drop PDF resumes here</span>
+            <span className="text-mute">or click to choose files. PDF only, up to 5 MB and 10 pages each.</span>
+            <input type="file" accept="application/pdf,.pdf" multiple className="sr-only" disabled={!!busy}
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []);
+                e.target.value = "";
+                void addFiles(files);
+              }} />
+          </label>
+          <ul className="divide-y divide-line border-y border-line text-sm">
+            {resumes.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3 py-2.5">
+                <span className="min-w-0 truncate">
+                  {r.display_name} <span className="text-mute">{r.page_count} {r.page_count === 1 ? "page" : "pages"}</span>
+                </span>
+                <button onClick={() => void remove(r.id)} aria-label={`Remove ${r.display_name}`}
+                  className="text-miss hover:underline">Remove</button>
+              </li>
+            ))}
+          </ul>
+        </aside>
 
-      {result && (
-        <div className="space-y-3">
-          <h2 className="font-semibold">Ranked candidates</h2>
-          {result.ranked.map((c) => (
-            <div key={c.resume_id} className="space-y-2 rounded-lg bg-white p-4 shadow">
-              <div className="flex items-baseline justify-between">
-                <span className="font-medium">#{c.rank} {c.display_name}</span>
-                <span className="text-lg font-bold text-indigo-600">{c.score}</span>
-              </div>
-              <div className="h-2 rounded bg-slate-200">
-                <div className="h-2 rounded bg-indigo-600" style={{ width: `${Math.min(c.score, 100)}%` }} />
-              </div>
-              <p className="text-xs text-slate-500">
-                semantic {c.breakdown.semantic} · skills {c.breakdown.skills} · experience {c.breakdown.experience}
-              </p>
-              <p className="text-sm">{c.explanation}</p>
-              {c.evidence.length > 0 && (
-                <ul className="space-y-1 text-xs text-slate-600">
-                  {c.evidence.map((ev) => (
-                    <li key={ev.skill}><b>{ev.skill}:</b> &ldquo;{ev.snippet}&rdquo;</li>
-                  ))}
-                </ul>
-              )}
+        <section>
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-xl font-extrabold tracking-tight">Ranked candidates</h2>
+            <button onClick={() => void rank()} disabled={!!busy || resumes.length === 0}
+              className="rounded-md bg-ink px-4 py-2.5 font-semibold text-paper hover:bg-ink/90 disabled:opacity-50">
+              {result ? "Rank again" : "Rank candidates"}
+            </button>
+          </div>
+
+          {busy && (
+            <div className="mt-4" role="status">
+              <div className="h-1 animate-pulse rounded-full bg-signal" />
+              <p className="mt-2 text-sm text-mute">{busy}</p>
             </div>
-          ))}
-          {result.failed.length > 0 && (
-            <p className="text-sm text-amber-700">
-              Could not process: {result.failed.map((f) => f.display_name).join(", ")}
+          )}
+          {errors.length > 0 && (
+            <ul role="alert" className="mt-4 space-y-1 text-sm text-miss">
+              {errors.map((e) => <li key={e}>{e}</li>)}
+            </ul>
+          )}
+
+          {!result && !busy && (
+            <p className="mt-6 max-w-md text-mute">
+              {resumes.length === 0
+                ? "Add resumes on the left, then rank them against this job."
+                : "Rank the resumes to see scores and the evidence behind each one."}
             </p>
           )}
-        </div>
-      )}
+          {result && (
+            <>
+              <ol className="mt-4 border-t border-line">
+                {result.ranked.map((c) => <CandidateRow key={c.resume_id} c={c} />)}
+              </ol>
+              {result.failed.length > 0 && (
+                <p className="mt-4 text-sm text-miss">
+                  Could not read: {result.failed.map((f) => f.display_name).join(", ")}. Try ranking again.
+                </p>
+              )}
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

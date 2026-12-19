@@ -1,1 +1,27 @@
 @import "tailwindcss";
+
+@theme {
+    --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --color-paper: #f2f4f1;
+    --color-ink: #17262b;
+    --color-mute: #5b696c;
+    --color-line: #d3d9d2;
+    --color-signal: #2d3ce0;
+    --color-ok: #1d7a50;
+    --color-miss: #b3402d;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    ::before,
+    ::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
