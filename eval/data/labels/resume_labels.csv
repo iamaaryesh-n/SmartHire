@@ -1,0 +1,31 @@
+resume_id,skills,years_experience
+r01,Hibernate;JUnit;Java;Jenkins;Kafka;MySQL,3.0
+r02,CSS;HTML;Jest;Redux;Tailwind CSS;Webpack,2.0
+r03,Jupyter;NumPy;Python;pandas;scikit-learn,1.0
+r04,JUnit;Java;Jenkins;Oracle;Spring Boot,1.0
+r05,AWS;Ansible;Bash;Kubernetes;Linux;Prometheus,1.5
+r06,Jupyter;NumPy;Spark;TensorFlow;scikit-learn,2.0
+r07,AWS;Django;FastAPI;Flask;REST APIs;Redis;SQL,3.0
+r08,CSS;HTML;JavaScript;Jest;React;Redux;Tailwind CSS;TypeScript,2.0
+r09,Jupyter;NumPy;Python;SQL;Spark;Tableau;TensorFlow;pandas,1.0
+r10,CSS;HTML;JavaScript;Jest;React;Redux;Tailwind CSS;TypeScript,2.5
+r11,PyTorch;Python;SQL;Spark;Tableau;TensorFlow,1.0
+r12,HTML;JavaScript;MongoDB;Node.js;React;TypeScript,6.0
+r13,JUnit;Java;Jenkins;Maven;Oracle;Spring Boot,4.0
+r14,AWS;Ansible;Bash;Docker;Jenkins;Kubernetes;Linux;Prometheus;Terraform,6.0
+r15,HTML;Jest;React;Redux;Tailwind CSS;TypeScript;Webpack,8.0
+r16,JUnit;Java;Kafka;Maven;Oracle,2.0
+r17,AWS;Docker;FastAPI;Flask;Git;REST APIs;Redis,10.0
+r18,CSS;HTML;JavaScript;Jest;React;Redux;Tailwind CSS;TypeScript;Webpack,5.0
+r19,Hibernate;JUnit;Java;Kafka;Maven;MySQL,5.0
+r20,AWS;Django;Docker;FastAPI;PostgreSQL;REST APIs;SQL,4.0
+r21,CSS;HTML;JavaScript;Jest;React;Redux;Tailwind CSS;Webpack,3.0
+r22,JUnit;Java;Kafka;Maven;Oracle;Spring Boot,1.5
+r23,AWS;Docker;FastAPI;Flask;PostgreSQL;REST APIs;SQL,0.5
+r24,CSS;Express;Git;JavaScript;MongoDB;Node.js;React;TypeScript,6.0
+r25,Jupyter;NumPy;PyTorch;SQL;Spark;Tableau,6.0
+r26,Jupyter;NumPy;PyTorch;SQL;Spark;TensorFlow,4.0
+r27,Ansible;Docker;Jenkins;Kubernetes;Linux;Terraform,2.5
+r28,AWS;Docker;FastAPI;Flask;Git;SQL,10.0
+r29,AWS;Django;Docker;FastAPI;Flask;PostgreSQL;Python;REST APIs;SQL,1.0
+r30,Hibernate;JUnit;Java;Kafka;Maven;MySQL;Spring Boot,10.0

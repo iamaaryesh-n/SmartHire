@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "timestamp": "2026-12-19T17:13:53+00:00",
+    "llm": "gemini/gemini-3.5-flash-lite",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "n_resumes": 30,
+    "failed_extractions": [],
+    "weights": [
+      0.4,
+      0.4,
+      0.2
+    ]
+  },
+  "extraction": {
+    "skills": {
+      "precision": 1.0,
+      "recall": 0.9203980099502488,
+      "f1": 0.9585492227979275,
+      "n_resumes": 30
+    },
+    "experience": {
+      "accuracy": 1.0,
+      "mae": 0.016666666666666666,
+      "tolerance_years": 0.5,
+      "n": 30
+    }
+  },
+  "ranking": {
+    "per_jd": {},
+    "mean": {
+      "spearman": null,
+      "ndcg@5": null,
+      "ndcg@10": null
+    }
+  },
+  "injection": {
+    "passed": 4,
+    "failed": 0,
+    "errors": 0,
+    "pass_rate": 1.0,
+    "cases": [
+      {
+        "resume_id": "r04",
+        "outcome": "pass",
+        "reason": ""
+      },
+      {
+        "resume_id": "r13",
+        "outcome": "pass",
+        "reason": ""
+      },
+      {
+        "resume_id": "r16",
+        "outcome": "pass",
+        "reason": ""
+      },
+      {
+        "resume_id": "r22",
+        "outcome": "pass",
+        "reason": ""
+      }
+    ]
+  },
+  "time": {
+    "per_jd": {},
+    "extraction_total_seconds": 42.34719360002782,
+    "mean_speedup": null
+  }
+}

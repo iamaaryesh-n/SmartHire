@@ -1,0 +1,5 @@
+Title: Data Scientist
+
+We are hiring a Data Scientist to build predictive models.
+Requirements: 2+ years of experience, Python, pandas, scikit-learn and SQL. Degree in Computer Science, Statistics or similar.
+Nice to have: PyTorch, Spark.

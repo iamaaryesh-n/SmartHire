@@ -1,0 +1,5 @@
+Title: Frontend Engineer
+
+We are hiring a Frontend Engineer to build web applications.
+Requirements: 2+ years of experience, React, TypeScript, JavaScript and CSS. Degree in Computer Science or similar.
+Nice to have: Jest, Redux.

@@ -1,0 +1,20 @@
+services:
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: .env
+    environment:
+      APP_ENV: prod
+      DATABASE_URL: sqlite:////data/smarthire.db
+      UPLOAD_DIR: /data/uploads
+      CORS_ORIGINS: '["http://localhost:8080"]'
+    volumes: [appdata:/data]
+    ports: ["8000:8000"]
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args: { VITE_API_URL: http://localhost:8000/api }
+    ports: ["8080:80"]
+    depends_on: [backend]
+volumes:
+  appdata:

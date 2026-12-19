@@ -1,0 +1,129 @@
+import re
+
+import faiss
+import numpy as np
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.models import Job, Resume
+from app.repositories import resumes as resumes_repo
+from app.schemas.extraction import JobExtraction, ResumeExtraction
+from app.schemas.ranking import Breakdown, Evidence, FailedResume, RankedCandidate, RankingOut
+from app.services.embeddings import Embedder
+from app.services.extraction import ExtractionFailed, extract_job, extract_resume
+from app.services.llm import LLMProvider
+
+
+def skill_key(s: str) -> str:
+    return re.sub(r"[^a-z0-9+#]", "", s.lower())  # "Node.js" == "nodejs"
+
+
+def experience_fit(years: float, min_years: float) -> float:
+    return 1.0 if min_years <= 0 else min(years / min_years, 1.0)
+
+
+def resume_profile(x: ResumeExtraction) -> str:
+    return (f"Titles: {', '.join(x.titles)}. Skills: {', '.join(x.skills)}. "
+            f"Education: {', '.join(x.education)}.")
+
+
+def job_profile(x: JobExtraction) -> str:
+    return (f"Titles: {', '.join(x.titles)}. "
+            f"Skills: {', '.join(x.required_skills + x.preferred_skills)}. "
+            f"Education: {', '.join(x.education)}.")
+
+
+def _coverage(wanted: list[str], have: set[str]) -> tuple[float, list[str], list[str]]:
+    matched = [s for s in wanted if skill_key(s) in have]
+    missing = [s for s in wanted if skill_key(s) not in have]
+    return (len(matched) / len(wanted) if wanted else 1.0), matched, missing
+
+
+def evidence_snippets(text: str, skills: list[str], limit: int = 3) -> list[Evidence]:
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    out: list[Evidence] = []
+    for sk in skills:
+        pat = re.compile(r"(?<![A-Za-z0-9])" + re.escape(sk) + r"(?![A-Za-z0-9])", re.I)
+        for ln in lines:
+            if pat.search(ln):
+                out.append(Evidence(skill=sk, snippet=ln[:200]))
+                break
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _explain(req_total: int, req_m: list[str], req_x: list[str], pref_m: list[str],
+             years: float, min_years: float) -> str:
+    parts: list[str] = []
+    if req_total:
+        parts.append(f"Matches {len(req_m)}/{req_total} required skills"
+                     + (f" ({', '.join(req_m)})." if req_m else "."))
+    if req_x:
+        parts.append(f"Missing: {', '.join(req_x)}.")
+    if pref_m:
+        parts.append(f"Preferred skills present: {', '.join(pref_m)}.")
+    need = f" vs {min_years:g} required" if min_years > 0 else ""
+    parts.append(f"{years:g} year{'' if years == 1 else 's'} of experience{need}.")
+    return " ".join(parts)
+
+
+def _resume_vectors(
+    db: Session, embedder: Embedder, ready: list[tuple[Resume, ResumeExtraction]]
+) -> np.ndarray:
+    missing = [
+        i for i, (r, _) in enumerate(ready)
+        if r.embedding is None or len(r.embedding) != embedder.dim * 4
+    ]
+    if missing:
+        new = embedder.embed([resume_profile(ready[i][1]) for i in missing])
+        for i, v in zip(missing, new):
+            ready[i][0].embedding = np.asarray(v, dtype=np.float32).tobytes()
+        db.commit()
+    stacked = np.stack([np.frombuffer(r.embedding or b"", dtype=np.float32) for r, _ in ready])
+    return np.ascontiguousarray(stacked, dtype=np.float32)
+
+
+def rank_job(db: Session, llm: LLMProvider, embedder: Embedder, job: Job) -> RankingOut:
+    jx = extract_job(db, llm, job)
+    ready: list[tuple[Resume, ResumeExtraction]] = []
+    failed: list[FailedResume] = []
+    for r in resumes_repo.list_for_job(db, job.owner_id, job.id):
+        try:
+            ready.append((r, extract_resume(db, llm, r)))
+        except ExtractionFailed:
+            failed.append(FailedResume(resume_id=r.id, display_name=r.display_name))
+    if not ready:
+        return RankingOut(ranked=[], failed=failed)
+
+    index = faiss.IndexFlatIP(embedder.dim)
+    index.add(_resume_vectors(db, embedder, ready))
+    sims, ids = index.search(embedder.embed([job_profile(jx)]), len(ready))
+    sim_by_pos = {int(i): float(sc) for sc, i in zip(sims[0], ids[0])}
+
+    s = get_settings()
+    wsum = s.weight_semantic + s.weight_skills + s.weight_experience
+    out: list[RankedCandidate] = []
+    for pos, (r, rx) in enumerate(ready):
+        have = {k for k in map(skill_key, rx.skills) if k}
+        req_cov, req_m, req_x = _coverage(jx.required_skills, have)
+        pref_cov, pref_m, _ = _coverage(jx.preferred_skills, have)
+        skill = req_cov if not jx.preferred_skills else 0.8 * req_cov + 0.2 * pref_cov
+        sim = max(0.0, min(1.0, sim_by_pos[pos]))
+        exp = experience_fit(rx.years_experience, jx.min_years_experience)
+        total = (s.weight_semantic * sim + s.weight_skills * skill
+                 + s.weight_experience * exp) / wsum
+        out.append(RankedCandidate(
+            rank=0, resume_id=r.id, display_name=r.display_name, score=round(100 * total, 1),
+            breakdown=Breakdown(semantic=round(sim, 3), skills=round(skill, 3),
+                                experience=round(exp, 3)),
+            matched_required=req_m, missing_required=req_x, matched_preferred=pref_m,
+            years_experience=rx.years_experience,
+            explanation=_explain(len(jx.required_skills), req_m, req_x, pref_m,
+                                 rx.years_experience, jx.min_years_experience),
+            evidence=evidence_snippets(r.text, req_m + pref_m),
+        ))
+    out.sort(key=lambda c: (-c.score, c.resume_id))
+    for i, c in enumerate(out, 1):
+        c.rank = i
+    return RankingOut(ranked=out, failed=failed)
