@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     rate_limit_upload: int = 30
     rate_limit_llm: int = 10
     reference_date: str = ""  # ISO date; empty means today. Pinned in evaluation for reproducibility.
+    redact_pii: bool = True
 
     @field_validator("jwt_secret")
     @classmethod

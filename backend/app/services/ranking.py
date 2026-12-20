@@ -20,9 +20,14 @@ def experience_fit(years: float, min_years: float) -> float:
     return 1.0 if min_years <= 0 else min(years / min_years, 1.0)
 
 
+def _degree_only(e: str) -> str:
+    parts = [p.strip() for p in e.split(",")]
+    return ", ".join(parts[:2]) if len(parts) >= 3 else e  # drop the institution
+
+
 def resume_profile(x: ResumeExtraction) -> str:
     return (f"Titles: {', '.join(x.titles)}. Skills: {', '.join(x.skills)}. "
-            f"Education: {', '.join(x.education)}.")
+            f"Education: {', '.join(_degree_only(e) for e in x.education)}.")
 
 
 def job_profile(x: JobExtraction) -> str:

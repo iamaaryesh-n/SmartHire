@@ -11,6 +11,7 @@ from app.models import Job, Resume
 from app.schemas.extraction import JobExtraction, ResumeExtraction
 from app.services.experience import years_from_roles
 from app.services.llm import LLMError, LLMProvider
+from app.services.redact import redact
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
@@ -72,18 +73,27 @@ def _call(llm: LLMProvider, schema: type[T], system: str, tag: str, text: str) -
         except LLMError as e:
             last = str(e)
             if attempt < s.llm_max_attempts - 1:
-                time.sleep(s.llm_retry_backoff * 2**attempt)
+                wait = s.llm_retry_backoff * 2**attempt
+                if "RateLimit" in last:
+                    wait = max(wait, 20.0 * (attempt + 1))
+                time.sleep(wait)
     logger.warning("LLM extraction failed after retries: %s", last)
     raise ExtractionFailed(last)
+
+
+def extract_from_text(llm: LLMProvider, text: str) -> ResumeExtraction:
+    result = _call(llm, ResumeExtraction, resume_system(), "resume", text)
+    computed = years_from_roles(result.roles, _today())
+    if computed is not None:
+        result.years_experience = computed
+    return result
 
 
 def extract_resume(db: Session, llm: LLMProvider, resume: Resume) -> ResumeExtraction:
     if resume.extraction is not None:
         return ResumeExtraction.model_validate(resume.extraction)
-    result = _call(llm, ResumeExtraction, resume_system(), "resume", resume.text)
-    computed = years_from_roles(result.roles, _today())
-    if computed is not None:
-        result.years_experience = computed
+    text = redact(resume.text) if get_settings().redact_pii else resume.text
+    result = extract_from_text(llm, text)
     resume.extraction = result.model_dump()
     db.commit()
     return result

@@ -1,11 +1,14 @@
 {
   "meta": {
-    "timestamp": "2026-12-20T05:48:38+00:00",
+    "timestamp": "2026-12-20T10:00:29+00:00",
     "llm": "gemini/gemini-3.5-flash-lite",
     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
     "n_resumes": 118,
     "failed_extractions": [],
-    "first_pass_failures": [],
+    "first_pass_failures": [
+      "h03",
+      "t05"
+    ],
     "weights": [
       0.4,
       0.4,
@@ -56,15 +59,15 @@
     },
     "heldout": {
       "skills": {
-        "precision": 0.9881422924901185,
-        "recall": 1.0,
-        "f1": 0.9940357852882703,
+        "precision": 0.9920318725099602,
+        "recall": 0.996,
+        "f1": 0.9940119760479043,
         "n_resumes": 36
       },
       "skills_plain_matching": {
-        "precision": 0.8690909090909091,
-        "recall": 0.956,
-        "f1": 0.9104761904761904,
+        "precision": 0.8717948717948718,
+        "recall": 0.952,
+        "f1": 0.9101338432122371,
         "n_resumes": 36
       },
       "experience": {
@@ -76,15 +79,15 @@
     },
     "prose": {
       "skills": {
-        "precision": 0.9950248756218906,
-        "recall": 1.0,
-        "f1": 0.9975062344139651,
+        "precision": 0.995,
+        "recall": 0.995,
+        "f1": 0.995,
         "n_resumes": 28
       },
       "skills_plain_matching": {
-        "precision": 0.8785046728971962,
+        "precision": 0.8826291079812206,
         "recall": 0.94,
-        "f1": 0.9082125603864735,
+        "f1": 0.910411622276029,
         "n_resumes": 28
       },
       "experience": {
@@ -247,33 +250,30 @@
         "years_truth": 5.9
       },
       {
-        "resume_id": "t08",
+        "resume_id": "t19",
         "features": [
-          "aliases",
-          "overlap",
-          "present",
-          "two_column"
+          "aliases"
         ],
-        "missed": [],
-        "extra": [
-          "tf"
+        "missed": [
+          "jupyter"
         ],
-        "years_pred": 2.5,
-        "years_truth": 2.5
+        "extra": [],
+        "years_pred": 10.1,
+        "years_truth": 10.1
       }
     ],
     "heldout_by_feature": {
       "aliases": {
         "skills": {
-          "precision": 0.9844961240310077,
-          "recall": 1.0,
-          "f1": 0.9921875,
+          "precision": 0.9921259842519685,
+          "recall": 0.9921259842519685,
+          "f1": 0.9921259842519685,
           "n_resumes": 18
         },
         "skills_plain_matching": {
-          "precision": 0.7733333333333333,
-          "recall": 0.9133858267716536,
-          "f1": 0.8375451263537906,
+          "precision": 0.777027027027027,
+          "recall": 0.905511811023622,
+          "f1": 0.8363636363636363,
           "n_resumes": 18
         },
         "experience": {
@@ -325,15 +325,15 @@
       },
       "overlap": {
         "skills": {
-          "precision": 0.9887640449438202,
+          "precision": 1.0,
           "recall": 1.0,
-          "f1": 0.9943502824858756,
+          "f1": 1.0,
           "n_resumes": 12
         },
         "skills_plain_matching": {
-          "precision": 0.875,
+          "precision": 0.8842105263157894,
           "recall": 0.9545454545454546,
-          "f1": 0.9130434782608695,
+          "f1": 0.9180327868852459,
           "n_resumes": 12
         },
         "experience": {
@@ -345,15 +345,15 @@
       },
       "present": {
         "skills": {
-          "precision": 0.9814814814814815,
+          "precision": 0.9906542056074766,
           "recall": 1.0,
-          "f1": 0.9906542056074767,
+          "f1": 0.9953051643192489,
           "n_resumes": 16
         },
         "skills_plain_matching": {
-          "precision": 0.8956521739130435,
+          "precision": 0.9035087719298246,
           "recall": 0.9716981132075472,
-          "f1": 0.9321266968325792,
+          "f1": 0.9363636363636364,
           "n_resumes": 16
         },
         "experience": {
@@ -365,15 +365,15 @@
       },
       "two_column": {
         "skills": {
-          "precision": 0.984375,
+          "precision": 0.9921259842519685,
           "recall": 1.0,
-          "f1": 0.9921259842519685,
+          "f1": 0.9960474308300395,
           "n_resumes": 18
         },
         "skills_plain_matching": {
-          "precision": 0.8705035971223022,
+          "precision": 0.8768115942028986,
           "recall": 0.9603174603174603,
-          "f1": 0.9132075471698113,
+          "f1": 0.9166666666666666,
           "n_resumes": 18
         },
         "experience": {
@@ -399,20 +399,34 @@
         ],
         "years_pred": 5.8,
         "years_truth": 5.8
+      },
+      {
+        "resume_id": "p26",
+        "features": [
+          "aliases",
+          "present",
+          "style3"
+        ],
+        "missed": [
+          "javascript"
+        ],
+        "extra": [],
+        "years_pred": 4.5,
+        "years_truth": 4.5
       }
     ],
     "prose_by_feature": {
       "aliases": {
         "skills": {
-          "precision": 0.9907407407407407,
-          "recall": 1.0,
-          "f1": 0.9953488372093023,
+          "precision": 0.9906542056074766,
+          "recall": 0.9906542056074766,
+          "f1": 0.9906542056074766,
           "n_resumes": 15
         },
         "skills_plain_matching": {
-          "precision": 0.7851239669421488,
+          "precision": 0.7916666666666666,
           "recall": 0.8878504672897196,
-          "f1": 0.8333333333333334,
+          "f1": 0.8370044052863437,
           "n_resumes": 15
         },
         "experience": {
@@ -485,14 +499,14 @@
       "present": {
         "skills": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
+          "recall": 0.9895833333333334,
+          "f1": 0.9947643979057591,
           "n_resumes": 13
         },
         "skills_plain_matching": {
-          "precision": 0.8613861386138614,
+          "precision": 0.87,
           "recall": 0.90625,
-          "f1": 0.883248730964467,
+          "f1": 0.8877551020408163,
           "n_resumes": 13
         },
         "experience": {
@@ -565,14 +579,14 @@
       "style3": {
         "skills": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
+          "recall": 0.9787234042553191,
+          "f1": 0.989247311827957,
           "n_resumes": 7
         },
         "skills_plain_matching": {
-          "precision": 0.7307692307692307,
+          "precision": 0.7450980392156863,
           "recall": 0.8085106382978723,
-          "f1": 0.7676767676767676,
+          "f1": 0.7755102040816325,
           "n_resumes": 7
         },
         "experience": {
@@ -622,7 +636,7 @@
   },
   "time": {
     "per_jd": {},
-    "extraction_total_seconds": 33.43532469985075,
+    "extraction_total_seconds": 129.75505650043488,
     "mean_speedup": null
   }
 }

@@ -32,7 +32,7 @@ def load_jds() -> dict[str, tuple[str, str]]:
     return out
 
 
-def run(delay: float) -> dict[str, Any]:
+def run(delay: float, rank: bool = True, sets: tuple[str, ...] = ("easy", "hard", "heldout", "prose")) -> dict[str, Any]:
     s = get_settings()
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
@@ -47,8 +47,9 @@ def run(delay: float) -> dict[str, Any]:
     meta_path = DATA / "hard" / "meta.json"
     if meta_path.exists():
         s.reference_date = json.loads(meta_path.read_text())["reference_date"]
-    files = (sorted((DATA / "resumes").glob("r*.pdf")) + sorted((DATA / "hard").glob("h*.pdf"))
-             + sorted((DATA / "heldout").glob("t*.pdf")) + sorted((DATA / "prose").glob("p*.pdf")))
+    folders = {"easy": ("resumes", "r*.pdf"), "hard": ("hard", "h*.pdf"),
+               "heldout": ("heldout", "t*.pdf"), "prose": ("prose", "p*.pdf")}
+    files = [p for k in sets for p in sorted((DATA / folders[k][0]).glob(folders[k][1]))]
     texts = {p.stem: parse_pdf(p.read_bytes()).text for p in files}
 
     scratch = Job(owner_id=user.id, title="scratch", description="x" * 20)

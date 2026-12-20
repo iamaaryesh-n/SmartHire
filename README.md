@@ -60,11 +60,11 @@ Held-out results (run 2026-12-20, `gemini-3.5-flash-lite`, `all-MiniLM-L6-v2`; r
 
 | Metric (36 held-out synthetic resumes) | Result |
 |---|---|
-| Skill extraction precision / recall / F1 | 0.988 / 1.000 / 0.994 |
+| Skill extraction precision / recall / F1 | 0.992 / 0.996 / 0.994 |
 | Years of experience within ±0.5 years | 36 of 36 (MAE 0.000 years) |
 | Skill F1 without the alias map | 0.910 |
 | Prompt-injection resumes handled correctly | 4 of 4 |
-| Extractions failed after retries (Gemini API error) | 0 of 118 in the latest run; 2 of 90 in the previous run |
+| Extractions that failed on the first attempt (all succeeded on automatic retry) | 2 of 118 |
 
 A separate set of 28 free-form resumes, rewritten by the same Gemini model and kept only when a code check confirmed the skills and dates survived, scored 0.998 skill F1 and 28 of 28 on experience. Treat that as a sanity check, not accuracy evidence: the writer and extractor are the same model, and the filter favors easy rewrites.
 

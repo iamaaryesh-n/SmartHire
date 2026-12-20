@@ -15,6 +15,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--delay", type=float, default=4.0, help="seconds between LLM calls (rate limits)")
     ap.add_argument("--skip-run", action="store_true", help="recompute metrics from the latest saved run")
+    ap.add_argument("--sets", default="easy,hard,heldout,prose", help="comma-separated subset to run")
     args = ap.parse_args()
     if Path.cwd().name != "backend":
         sys.exit("Run this from the backend folder: python ..\\eval\\scripts\\run_all.py")
@@ -35,7 +36,7 @@ def main() -> None:
     else:
         import pipeline
 
-        results = pipeline.run(args.delay)
+        results = pipeline.run(args.delay, not args.no_rank, tuple(args.sets.split(",")))
         stamp = results["meta"]["timestamp"].replace(":", "").replace("-", "")[:15]
         (RESULTS / f"run_{stamp}.json").write_text(json.dumps(results, indent=2))
 

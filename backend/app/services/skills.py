@@ -61,3 +61,14 @@ def surface_forms(skill: str) -> list[str]:
             seen.add(f.lower())
             out.append(f)
     return out
+
+
+_COMMON = {"python", "java", "ruby", "swift", "go", "rust", "spark", "data", "science", "machine",
+           "learning", "software", "web", "full", "stack", "backend", "frontend", "cloud", "devops",
+           "mobile", "senior", "junior"}
+
+
+def is_protected(word: str) -> bool:
+    """Words that look like skills or role vocabulary and must not be treated as a name."""
+    k = plain_key(word)
+    return k in _CANON or k in _COMMON
