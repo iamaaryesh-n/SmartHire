@@ -1,3 +1,4 @@
+import json
 import sys
 import time
 from datetime import datetime, timezone
@@ -43,7 +44,12 @@ def run(delay: float) -> dict[str, Any]:
     llm, embedder = get_provider(), get_embedder()
     embedder.embed(["warm up"])  # model load is a startup cost, excluded from timings
     jds = load_jds()
-    texts = {p.stem: parse_pdf(p.read_bytes()).text for p in sorted((DATA / "resumes").glob("r*.pdf"))}
+    meta_path = DATA / "hard" / "meta.json"
+    if meta_path.exists():
+        s.reference_date = json.loads(meta_path.read_text())["reference_date"]
+    files = (sorted((DATA / "resumes").glob("r*.pdf")) + sorted((DATA / "hard").glob("h*.pdf"))
+             + sorted((DATA / "heldout").glob("t*.pdf")))
+    texts = {p.stem: parse_pdf(p.read_bytes()).text for p in files}
 
     scratch = Job(owner_id=user.id, title="scratch", description="x" * 20)
     db.add(scratch)
@@ -51,11 +57,13 @@ def run(delay: float) -> dict[str, Any]:
     extractions: dict[str, dict[str, Any]] = {}
     ext_secs: dict[str, float] = {}
     failed: list[str] = []
+    resume_objs: dict[str, Resume] = {}
     for i, (rid, text) in enumerate(texts.items()):
         r = Resume(owner_id=user.id, job_id=scratch.id, display_name=rid, stored_name=f"{rid}.pdf",
                    page_count=1, text=text)
         db.add(r)
         db.commit()
+        resume_objs[rid] = r
         if i:
             time.sleep(delay)  # rate-limit spacing, deliberately outside the timer
         t0 = time.perf_counter()
@@ -65,6 +73,16 @@ def run(delay: float) -> dict[str, Any]:
             failed.append(rid)
         ext_secs[rid] = time.perf_counter() - t0
         print(f"extracted {rid} ({'FAILED' if rid in failed else 'ok'})", flush=True)
+
+    first_pass_failed = list(failed)
+    for rid in first_pass_failed:
+        time.sleep(delay * 3)
+        try:
+            extractions[rid] = extract_resume(db, llm, resume_objs[rid]).model_dump()
+            failed.remove(rid)
+            print(f"retried {rid} (ok)", flush=True)
+        except ExtractionFailed:
+            print(f"retried {rid} (FAILED again)", flush=True)
 
     rankings: dict[str, list[dict[str, Any]]] = {}
     rank_secs: dict[str, float] = {}
@@ -89,8 +107,9 @@ def run(delay: float) -> dict[str, Any]:
         "meta": {
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "llm": f"{s.llm_provider}/{model}", "embedding_model": s.embedding_model,
-            "n_resumes": len(texts), "failed_extractions": failed,
+            "n_resumes": len(texts), "failed_extractions": failed, "first_pass_failures": first_pass_failed,
             "weights": [s.weight_semantic, s.weight_skills, s.weight_experience],
+            "reference_date": s.reference_date,
         },
         "extractions": extractions, "extract_seconds": ext_secs,
         "jd_extractions": jd_extractions, "rankings": rankings, "rank_seconds": rank_secs,

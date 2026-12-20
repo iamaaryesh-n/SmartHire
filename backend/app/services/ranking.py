@@ -12,10 +12,8 @@ from app.schemas.ranking import Breakdown, Evidence, FailedResume, RankedCandida
 from app.services.embeddings import Embedder
 from app.services.extraction import ExtractionFailed, extract_job, extract_resume
 from app.services.llm import LLMProvider
-
-
-def skill_key(s: str) -> str:
-    return re.sub(r"[^a-z0-9+#]", "", s.lower())  # "Node.js" == "nodejs"
+from app.services.skills import canonical as skill_key
+from app.services.skills import surface_forms
 
 
 def experience_fit(years: float, min_years: float) -> float:
@@ -34,20 +32,29 @@ def job_profile(x: JobExtraction) -> str:
 
 
 def _coverage(wanted: list[str], have: set[str]) -> tuple[float, list[str], list[str]]:
-    matched = [s for s in wanted if skill_key(s) in have]
-    missing = [s for s in wanted if skill_key(s) not in have]
-    return (len(matched) / len(wanted) if wanted else 1.0), matched, missing
+    seen: set[str] = set()
+    uniq: list[str] = []
+    for s in wanted:
+        k = skill_key(s)
+        if k and k not in seen:
+            seen.add(k)
+            uniq.append(s)
+    matched = [s for s in uniq if skill_key(s) in have]
+    missing = [s for s in uniq if skill_key(s) not in have]
+    return (len(matched) / len(uniq) if uniq else 1.0), matched, missing
 
 
 def evidence_snippets(text: str, skills: list[str], limit: int = 3) -> list[Evidence]:
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     out: list[Evidence] = []
     for sk in skills:
-        pat = re.compile(r"(?<![A-Za-z0-9])" + re.escape(sk) + r"(?![A-Za-z0-9])", re.I)
-        for ln in lines:
-            if pat.search(ln):
-                out.append(Evidence(skill=sk, snippet=ln[:200]))
-                break
+        pats = [
+            re.compile(r"(?<![A-Za-z0-9])" + re.escape(f) + r"(?![A-Za-z0-9])", re.I)
+            for f in surface_forms(sk)
+        ]
+        hit = next((ln for ln in lines for p in pats if p.search(ln)), None)
+        if hit:
+            out.append(Evidence(skill=sk, snippet=hit[:200]))
         if len(out) >= limit:
             break
     return out

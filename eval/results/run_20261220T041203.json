@@ -1,0 +1,2382 @@
+{
+  "meta": {
+    "timestamp": "2026-12-20T04:12:03+00:00",
+    "llm": "gemini/gemini-3.5-flash-lite",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "n_resumes": 54,
+    "failed_extractions": [],
+    "weights": [
+      0.4,
+      0.4,
+      0.2
+    ],
+    "reference_date": "2026-01-31"
+  },
+  "extractions": {
+    "r01": {
+      "skills": [
+        "java",
+        "kafka",
+        "hibernate",
+        "mysql",
+        "junit",
+        "jenkins"
+      ],
+      "years_experience": 3.0,
+      "education": [
+        "BCA, Computer Applications, Sample University"
+      ],
+      "titles": [
+        "Java Developer",
+        "Backend Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2025-01",
+          "end": "2025-12"
+        },
+        {
+          "start": "2024-01",
+          "end": "2024-12"
+        },
+        {
+          "start": "2023-01",
+          "end": "2023-12"
+        }
+      ]
+    },
+    "r02": {
+      "skills": [
+        "webpack",
+        "redux",
+        "html",
+        "css",
+        "tailwind css"
+      ],
+      "years_experience": 2.0,
+      "education": [
+        "B.E., Information Technology, Example Institute of Technology"
+      ],
+      "titles": [
+        "UI Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-01",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r03": {
+      "skills": [
+        "python",
+        "scikit-learn",
+        "pandas",
+        "jupyter",
+        "numpy"
+      ],
+      "years_experience": 1.0,
+      "education": [
+        "BCA, Computer Applications, Test Technical University"
+      ],
+      "titles": [
+        "Data Scientist"
+      ],
+      "roles": [
+        {
+          "start": "2025-01",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r04": {
+      "skills": [
+        "junit",
+        "jenkins",
+        "oracle",
+        "spring boot",
+        "java"
+      ],
+      "years_experience": 1.0,
+      "education": [
+        "B.Tech, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "Java Developer"
+      ],
+      "roles": [
+        {
+          "start": "2025-01",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r05": {
+      "skills": [
+        "linux",
+        "kubernetes",
+        "ansible",
+        "bash",
+        "prometheus",
+        "aws"
+      ],
+      "years_experience": 1.5,
+      "education": [
+        "B.Tech, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "Site Reliability Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-07",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r06": {
+      "skills": [
+        "scikit-learn",
+        "numpy",
+        "tensorflow",
+        "jupyter",
+        "spark"
+      ],
+      "years_experience": 2.0,
+      "education": [
+        "M.Tech, Computer Science, Demo College of Engineering"
+      ],
+      "titles": [
+        "Data Scientist"
+      ],
+      "roles": [
+        {
+          "start": "2024-01",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r07": {
+      "skills": [
+        "redis",
+        "aws",
+        "django",
+        "flask",
+        "rest apis",
+        "fastapi"
+      ],
+      "years_experience": 3.0,
+      "education": [
+        "B.Tech, Computer Science, Sample University"
+      ],
+      "titles": [
+        "Software Engineer",
+        "Backend Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-07",
+          "end": "2025-12"
+        },
+        {
+          "start": "2023-01",
+          "end": "2024-06"
+        }
+      ]
+    },
+    "r08": {
+      "skills": [
+        "javascript",
+        "typescript",
+        "html",
+        "redux",
+        "css",
+        "react",
+        "jest",
+        "tailwind css"
+      ],
+      "years_experience": 2.0,
+      "education": [
+        "B.Tech, Computer Science, Test Technical University"
+      ],
+      "titles": [
+        "UI Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-01",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r09": {
+      "skills": [
+        "jupyter",
+        "pandas",
+        "tableau",
+        "sql",
+        "spark",
+        "tensorflow",
+        "numpy",
+        "python"
+      ],
+      "years_experience": 1.0,
+      "education": [
+        "B.Sc, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "ML Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2025-01",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r10": {
+      "skills": [
+        "css",
+        "typescript",
+        "jest",
+        "react",
+        "javascript",
+        "tailwind css",
+        "redux",
+        "html"
+      ],
+      "years_experience": 2.5,
+      "education": [
+        "B.E., Information Technology, Demo College of Engineering"
+      ],
+      "titles": [
+        "UI Engineer",
+        "Frontend Developer"
+      ],
+      "roles": [
+        {
+          "start": "2024-10",
+          "end": "2025-12"
+        },
+        {
+          "start": "2023-07",
+          "end": "2024-09"
+        }
+      ]
+    },
+    "r11": {
+      "skills": [
+        "spark",
+        "tableau",
+        "tensorflow",
+        "sql",
+        "python",
+        "pytorch"
+      ],
+      "years_experience": 1.0,
+      "education": [
+        "B.E., Information Technology, Example Institute of Technology"
+      ],
+      "titles": [
+        "Data Scientist"
+      ],
+      "roles": [
+        {
+          "start": "2025-01",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r12": {
+      "skills": [
+        "html",
+        "javascript",
+        "react",
+        "node.js",
+        "typescript"
+      ],
+      "years_experience": 6.0,
+      "education": [
+        "B.E., Information Technology, Test Technical University"
+      ],
+      "titles": [
+        "Full Stack Developer"
+      ],
+      "roles": [
+        {
+          "start": "2024-01",
+          "end": "2025-12"
+        },
+        {
+          "start": "2022-01",
+          "end": "2023-12"
+        },
+        {
+          "start": "2020-01",
+          "end": "2021-12"
+        }
+      ]
+    },
+    "r13": {
+      "skills": [
+        "maven",
+        "spring boot",
+        "oracle",
+        "java",
+        "junit",
+        "jenkins"
+      ],
+      "years_experience": 4.0,
+      "education": [
+        "B.Sc, Computer Science, Test Technical University"
+      ],
+      "titles": [
+        "Java Developer"
+      ],
+      "roles": [
+        {
+          "start": "2024-09",
+          "end": "2025-12"
+        },
+        {
+          "start": "2023-05",
+          "end": "2024-08"
+        },
+        {
+          "start": "2022-01",
+          "end": "2023-04"
+        }
+      ]
+    },
+    "r14": {
+      "skills": [
+        "prometheus",
+        "kubernetes",
+        "aws",
+        "jenkins",
+        "ansible",
+        "terraform",
+        "docker"
+      ],
+      "years_experience": 6.0,
+      "education": [
+        "B.Sc, Computer Science, Test Technical University"
+      ],
+      "titles": [
+        "Site Reliability Engineer",
+        "Cloud Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2023-01",
+          "end": "2025-12"
+        },
+        {
+          "start": "2020-01",
+          "end": "2022-12"
+        }
+      ]
+    },
+    "r15": {
+      "skills": [
+        "tailwind css",
+        "react",
+        "typescript",
+        "html",
+        "redux",
+        "jest",
+        "webpack"
+      ],
+      "years_experience": 8.0,
+      "education": [
+        "B.Tech, Computer Science, Demo College of Engineering"
+      ],
+      "titles": [
+        "Web Developer",
+        "Frontend Developer",
+        "UI Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2023-05",
+          "end": "2025-12"
+        },
+        {
+          "start": "2020-09",
+          "end": "2023-04"
+        },
+        {
+          "start": "2018-01",
+          "end": "2020-08"
+        }
+      ]
+    },
+    "r16": {
+      "skills": [
+        "oracle",
+        "junit",
+        "kafka",
+        "maven",
+        "java"
+      ],
+      "years_experience": 2.0,
+      "education": [
+        "B.Tech, Computer Science, Test Technical University"
+      ],
+      "titles": [
+        "Java Developer"
+      ],
+      "roles": [
+        {
+          "start": "2024-01",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r17": {
+      "skills": [
+        "rest apis",
+        "git",
+        "flask",
+        "docker",
+        "redis",
+        "aws"
+      ],
+      "years_experience": 10.0,
+      "education": [
+        "B.E., Information Technology, Test Technical University"
+      ],
+      "titles": [
+        "Python Developer"
+      ],
+      "roles": [
+        {
+          "start": "2021-01",
+          "end": "2025-12"
+        },
+        {
+          "start": "2016-01",
+          "end": "2020-12"
+        }
+      ]
+    },
+    "r18": {
+      "skills": [
+        "tailwind css",
+        "redux",
+        "webpack",
+        "html",
+        "css",
+        "jest",
+        "react",
+        "javascript",
+        "typescript"
+      ],
+      "years_experience": 5.0,
+      "education": [
+        "B.E., Information Technology, Test Technical University"
+      ],
+      "titles": [
+        "Frontend Developer",
+        "UI Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-05",
+          "end": "2025-12"
+        },
+        {
+          "start": "2022-09",
+          "end": "2024-04"
+        },
+        {
+          "start": "2021-01",
+          "end": "2022-08"
+        }
+      ]
+    },
+    "r19": {
+      "skills": [
+        "mysql",
+        "java",
+        "junit",
+        "maven",
+        "hibernate",
+        "kafka"
+      ],
+      "years_experience": 5.0,
+      "education": [
+        "M.Tech, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "Java Developer",
+        "Backend Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-05",
+          "end": "2025-12"
+        },
+        {
+          "start": "2022-09",
+          "end": "2024-04"
+        },
+        {
+          "start": "2021-01",
+          "end": "2022-08"
+        }
+      ]
+    },
+    "r20": {
+      "skills": [
+        "postgresql",
+        "docker",
+        "django",
+        "aws",
+        "fastapi",
+        "sql"
+      ],
+      "years_experience": 4.0,
+      "education": [
+        "B.Sc, Computer Science, Demo College of Engineering"
+      ],
+      "titles": [
+        "Software Engineer",
+        "Backend Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-01",
+          "end": "2025-12"
+        },
+        {
+          "start": "2022-01",
+          "end": "2023-12"
+        }
+      ]
+    },
+    "r21": {
+      "skills": [
+        "css",
+        "webpack",
+        "react",
+        "javascript",
+        "html",
+        "redux",
+        "jest",
+        "tailwind css"
+      ],
+      "years_experience": 3.0,
+      "education": [
+        "B.Tech, Computer Science, Sample University"
+      ],
+      "titles": [
+        "Frontend Developer",
+        "Web Developer"
+      ],
+      "roles": [
+        {
+          "start": "2024-07",
+          "end": "2025-12"
+        },
+        {
+          "start": "2023-01",
+          "end": "2024-06"
+        }
+      ]
+    },
+    "r22": {
+      "skills": [
+        "oracle",
+        "maven",
+        "junit",
+        "spring boot",
+        "kafka",
+        "java"
+      ],
+      "years_experience": 1.5,
+      "education": [
+        "B.E., Information Technology, Example Institute of Technology"
+      ],
+      "titles": [
+        "Java Developer"
+      ],
+      "roles": [
+        {
+          "start": "2024-07",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r23": {
+      "skills": [
+        "rest apis",
+        "flask",
+        "fastapi",
+        "sql",
+        "docker",
+        "postgresql",
+        "aws"
+      ],
+      "years_experience": 0.5,
+      "education": [
+        "B.Sc, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "Software Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2025-07",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r24": {
+      "skills": [
+        "git",
+        "node.js",
+        "express",
+        "react",
+        "css",
+        "typescript"
+      ],
+      "years_experience": 6.0,
+      "education": [
+        "M.Tech, Computer Science, Sample University"
+      ],
+      "titles": [
+        "Software Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-01",
+          "end": "2025-12"
+        },
+        {
+          "start": "2022-01",
+          "end": "2023-12"
+        },
+        {
+          "start": "2020-01",
+          "end": "2021-12"
+        }
+      ]
+    },
+    "r25": {
+      "skills": [
+        "sql",
+        "pytorch",
+        "jupyter",
+        "spark",
+        "tableau",
+        "numpy"
+      ],
+      "years_experience": 6.0,
+      "education": [
+        "B.E., Information Technology, Test Technical University"
+      ],
+      "titles": [
+        "Data Scientist",
+        "ML Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2023-01",
+          "end": "2025-12"
+        },
+        {
+          "start": "2020-01",
+          "end": "2022-12"
+        }
+      ]
+    },
+    "r26": {
+      "skills": [
+        "sql",
+        "pytorch",
+        "spark",
+        "jupyter",
+        "tensorflow",
+        "numpy"
+      ],
+      "years_experience": 4.0,
+      "education": [
+        "B.E., Information Technology, Demo College of Engineering"
+      ],
+      "titles": [
+        "Data Analyst",
+        "Data Scientist"
+      ],
+      "roles": [
+        {
+          "start": "2024-09",
+          "end": "2025-12"
+        },
+        {
+          "start": "2023-05",
+          "end": "2024-08"
+        },
+        {
+          "start": "2022-01",
+          "end": "2023-04"
+        }
+      ]
+    },
+    "r27": {
+      "skills": [
+        "linux",
+        "terraform",
+        "ansible",
+        "docker",
+        "jenkins",
+        "kubernetes"
+      ],
+      "years_experience": 2.5,
+      "education": [
+        "B.E., Information Technology, Example Institute of Technology"
+      ],
+      "titles": [
+        "Cloud Engineer",
+        "DevOps Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-10",
+          "end": "2025-12"
+        },
+        {
+          "start": "2023-07",
+          "end": "2024-09"
+        }
+      ]
+    },
+    "r28": {
+      "skills": [
+        "aws",
+        "fastapi",
+        "git",
+        "docker",
+        "flask"
+      ],
+      "years_experience": 10.0,
+      "education": [
+        "M.Tech, Computer Science, Demo College of Engineering"
+      ],
+      "titles": [
+        "Backend Engineer",
+        "Python Developer"
+      ],
+      "roles": [
+        {
+          "start": "2021-01",
+          "end": "2025-12"
+        },
+        {
+          "start": "2016-01",
+          "end": "2020-12"
+        }
+      ]
+    },
+    "r29": {
+      "skills": [
+        "docker",
+        "sql",
+        "python",
+        "fastapi",
+        "rest apis",
+        "aws",
+        "postgresql"
+      ],
+      "years_experience": 1.0,
+      "education": [
+        "M.Tech, Computer Science, Test Technical University"
+      ],
+      "titles": [
+        "Backend Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2025-01",
+          "end": "2025-12"
+        }
+      ]
+    },
+    "r30": {
+      "skills": [
+        "kafka",
+        "java",
+        "spring boot",
+        "hibernate",
+        "junit",
+        "mysql"
+      ],
+      "years_experience": 10.0,
+      "education": [
+        "B.Tech, Computer Science, Sample University"
+      ],
+      "titles": [
+        "Software Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2021-01",
+          "end": "2025-12"
+        },
+        {
+          "start": "2016-01",
+          "end": "2020-12"
+        }
+      ]
+    },
+    "h01": {
+      "skills": [
+        "css",
+        "webpack",
+        "html",
+        "jest",
+        "typescript",
+        "redux",
+        "react"
+      ],
+      "years_experience": 5.1,
+      "education": [
+        "M.Tech, Computer Science, Demo College of Engineering"
+      ],
+      "titles": [
+        "UI Engineer",
+        "Web Developer",
+        "Frontend Developer"
+      ],
+      "roles": [
+        {
+          "start": "2024-04",
+          "end": "2025-09"
+        },
+        {
+          "start": "2022-09",
+          "end": "2024-03"
+        },
+        {
+          "start": "2021-11",
+          "end": "2022-08"
+        },
+        {
+          "start": "2020-09",
+          "end": "2021-10"
+        }
+      ]
+    },
+    "h02": {
+      "skills": [
+        "pandas",
+        "sql",
+        "jupyter",
+        "spark",
+        "ml engineer",
+        "tensorflow",
+        "pytorch"
+      ],
+      "years_experience": 4.5,
+      "education": [
+        "B.Tech, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "Data Scientist",
+        "ML Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2022-05",
+          "end": "2025-08"
+        },
+        {
+          "start": "2021-03",
+          "end": "2022-11"
+        }
+      ]
+    },
+    "h03": {
+      "skills": [
+        "hibernate",
+        "jenkins",
+        "kafka",
+        "mysql",
+        "junit"
+      ],
+      "years_experience": 3.2,
+      "education": [
+        "M.Tech, Computer Science, Test Technical University"
+      ],
+      "titles": [
+        "Java Developer",
+        "Backend Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-08",
+          "end": "2025-08"
+        },
+        {
+          "start": "2022-03",
+          "end": "2024-03"
+        }
+      ]
+    },
+    "h04": {
+      "skills": [
+        "css",
+        "typescript",
+        "express",
+        "node.js",
+        "react",
+        "js"
+      ],
+      "years_experience": 5.4,
+      "education": [
+        "B.E., Information Technology, Test Technical University"
+      ],
+      "titles": [
+        "Software Engineer",
+        "Full Stack Developer"
+      ],
+      "roles": [
+        {
+          "start": "2022-03",
+          "end": "2025-02"
+        },
+        {
+          "start": "2019-10",
+          "end": "2022-02"
+        }
+      ]
+    },
+    "h05": {
+      "skills": [
+        "docker",
+        "ansible",
+        "prometheus",
+        "linux",
+        "jenkins"
+      ],
+      "years_experience": 4.1,
+      "education": [
+        "M.Tech, Computer Science, Demo College of Engineering"
+      ],
+      "titles": [
+        "DevOps Engineer",
+        "Site Reliability Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-08",
+          "end": "present"
+        },
+        {
+          "start": "2022-01",
+          "end": "2024-10"
+        }
+      ]
+    },
+    "h06": {
+      "skills": [
+        "express",
+        "node.js",
+        "html",
+        "git",
+        "software engineer",
+        "javascript",
+        "css",
+        "react"
+      ],
+      "years_experience": 8.4,
+      "education": [
+        "BCA, Computer Applications, Test Technical University"
+      ],
+      "titles": [
+        "Full Stack Developer",
+        "Software Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2023-07",
+          "end": "present"
+        },
+        {
+          "start": "2021-12",
+          "end": "2023-01"
+        },
+        {
+          "start": "2020-06",
+          "end": "2021-11"
+        },
+        {
+          "start": "2017-04",
+          "end": "2020-05"
+        }
+      ]
+    },
+    "h07": {
+      "skills": [
+        "redis",
+        "git",
+        "fastapi",
+        "postgres",
+        "docker",
+        "rest apis",
+        "python",
+        "django"
+      ],
+      "years_experience": 7.0,
+      "education": [
+        "B.E., Information Technology, Test Technical University"
+      ],
+      "titles": [
+        "Backend Engineer",
+        "Software Engineer",
+        "Python Developer"
+      ],
+      "roles": [
+        {
+          "start": "2023-01",
+          "end": "present"
+        },
+        {
+          "start": "2021-08",
+          "end": "2022-12"
+        },
+        {
+          "start": "2020-08",
+          "end": "2021-07"
+        },
+        {
+          "start": "2019-02",
+          "end": "2020-07"
+        }
+      ]
+    },
+    "h08": {
+      "skills": [
+        "postgres",
+        "python",
+        "fastapi",
+        "docker",
+        "sql",
+        "restful apis",
+        "git",
+        "postgresql"
+      ],
+      "years_experience": 6.7,
+      "education": [
+        "B.E., Information Technology, Example Institute of Technology"
+      ],
+      "titles": [
+        "Software Engineer",
+        "Python Developer"
+      ],
+      "roles": [
+        {
+          "start": "2023-01",
+          "end": "present"
+        },
+        {
+          "start": "2021-01",
+          "end": "2023-07"
+        },
+        {
+          "start": "2019-06",
+          "end": "2020-12"
+        }
+      ]
+    },
+    "h09": {
+      "skills": [
+        "kubernetes",
+        "prometheus",
+        "terraform",
+        "bash",
+        "ansible",
+        "linux",
+        "aws"
+      ],
+      "years_experience": 8.8,
+      "education": [
+        "M.Tech, Computer Science, Demo College of Engineering"
+      ],
+      "titles": [
+        "Site Reliability Engineer",
+        "Cloud Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-11",
+          "end": "2025-09"
+        },
+        {
+          "start": "2021-01",
+          "end": "2024-02"
+        },
+        {
+          "start": "2018-11",
+          "end": "2020-12"
+        },
+        {
+          "start": "2016-05",
+          "end": "2018-10"
+        }
+      ]
+    },
+    "h10": {
+      "skills": [
+        "html",
+        "jest",
+        "tailwind css",
+        "redux",
+        "css",
+        "typescript",
+        "webpack"
+      ],
+      "years_experience": 5.3,
+      "education": [
+        "BCA, Computer Applications, Sample University"
+      ],
+      "titles": [
+        "Web Developer",
+        "Frontend Developer"
+      ],
+      "roles": [
+        {
+          "start": "2023-07",
+          "end": "2025-01"
+        },
+        {
+          "start": "2020-09",
+          "end": "2023-06"
+        },
+        {
+          "start": "2019-10",
+          "end": "2020-08"
+        }
+      ]
+    },
+    "h11": {
+      "skills": [
+        "git",
+        "aws",
+        "docker",
+        "sql",
+        "django",
+        "flask",
+        "python"
+      ],
+      "years_experience": 3.2,
+      "education": [
+        "M.Tech, Computer Science, Demo College of Engineering"
+      ],
+      "titles": [
+        "Software Engineer",
+        "Backend Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2023-07",
+          "end": "2025-10"
+        },
+        {
+          "start": "2022-08",
+          "end": "2023-09"
+        }
+      ]
+    },
+    "h12": {
+      "skills": [
+        "tensorflow",
+        "spark",
+        "python",
+        "tableau",
+        "pytorch",
+        "numpy",
+        "sklearn"
+      ],
+      "years_experience": 4.8,
+      "education": [
+        "M.Tech, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "ML Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2022-10",
+          "end": "2025-11"
+        },
+        {
+          "start": "2020-07",
+          "end": "2022-01"
+        }
+      ]
+    },
+    "h13": {
+      "skills": [
+        "java",
+        "jenkins",
+        "kafka",
+        "junit",
+        "spring boot",
+        "maven",
+        "hibernate"
+      ],
+      "years_experience": 6.5,
+      "education": [
+        "B.Tech, Computer Science, Sample University"
+      ],
+      "titles": [
+        "Software Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2022-11",
+          "end": "present"
+        },
+        {
+          "start": "2019-08",
+          "end": "2022-10"
+        }
+      ]
+    },
+    "h14": {
+      "skills": [
+        "tableau",
+        "spark",
+        "scikit-learn",
+        "pandas",
+        "jupyter",
+        "sql"
+      ],
+      "years_experience": 5.2,
+      "education": [
+        "B.Sc, Computer Science, Sample University"
+      ],
+      "titles": [
+        "Data Scientist",
+        "ML Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-03",
+          "end": "present"
+        },
+        {
+          "start": "2022-04",
+          "end": "2024-06"
+        },
+        {
+          "start": "2020-12",
+          "end": "2022-03"
+        }
+      ]
+    },
+    "h15": {
+      "skills": [
+        "maven",
+        "mysql",
+        "junit",
+        "hibernate",
+        "spring boot",
+        "kafka",
+        "jenkins"
+      ],
+      "years_experience": 5.9,
+      "education": [
+        "B.Tech, Computer Science, Demo College of Engineering"
+      ],
+      "titles": [
+        "Software Engineer",
+        "Java Developer"
+      ],
+      "roles": [
+        {
+          "start": "2025-04",
+          "end": "present"
+        },
+        {
+          "start": "2023-03",
+          "end": "2024-12"
+        },
+        {
+          "start": "2019-12",
+          "end": "2023-02"
+        }
+      ]
+    },
+    "h16": {
+      "skills": [
+        "ansible",
+        "docker",
+        "jenkins",
+        "bash",
+        "terraform",
+        "linux",
+        "k8s"
+      ],
+      "years_experience": 6.5,
+      "education": [
+        "B.E., Information Technology, Example Institute of Technology"
+      ],
+      "titles": [
+        "Cloud Engineer",
+        "Site Reliability Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-08",
+          "end": "present"
+        },
+        {
+          "start": "2021-04",
+          "end": "2024-07"
+        },
+        {
+          "start": "2019-08",
+          "end": "2021-03"
+        }
+      ]
+    },
+    "h17": {
+      "skills": [
+        "mongodb",
+        "node.js",
+        "express",
+        "react",
+        "css",
+        "git"
+      ],
+      "years_experience": 3.5,
+      "education": [
+        "B.E., Information Technology, Sample University"
+      ],
+      "titles": [
+        "Software Engineer",
+        "Full Stack Developer"
+      ],
+      "roles": [
+        {
+          "start": "2022-10",
+          "end": "2025-07"
+        },
+        {
+          "start": "2022-02",
+          "end": "2023-02"
+        }
+      ]
+    },
+    "h18": {
+      "skills": [
+        "docker",
+        "flask",
+        "postgresql",
+        "fastapi",
+        "python",
+        "sql",
+        "rest apis",
+        "redis"
+      ],
+      "years_experience": 8.2,
+      "education": [
+        "BCA, Computer Applications, Example Institute of Technology"
+      ],
+      "titles": [
+        "Backend Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-02",
+          "end": "2025-10"
+        },
+        {
+          "start": "2020-04",
+          "end": "2023-07"
+        },
+        {
+          "start": "2017-02",
+          "end": "2020-03"
+        }
+      ]
+    },
+    "h19": {
+      "skills": [
+        "javascript",
+        "ts",
+        "express",
+        "html",
+        "git",
+        "reactjs",
+        "mongo",
+        "css"
+      ],
+      "years_experience": 8.0,
+      "education": [
+        "B.Sc, Computer Science, Demo College of Engineering"
+      ],
+      "titles": [
+        "Software Engineer",
+        "Full Stack Developer"
+      ],
+      "roles": [
+        {
+          "start": "2022-01",
+          "end": "2025-04"
+        },
+        {
+          "start": "2019-03",
+          "end": "2021-12"
+        },
+        {
+          "start": "2017-05",
+          "end": "2019-02"
+        }
+      ]
+    },
+    "h20": {
+      "skills": [
+        "jenkins",
+        "mysql",
+        "spring boot",
+        "hibernate",
+        "junit",
+        "maven"
+      ],
+      "years_experience": 5.0,
+      "education": [
+        "B.Sc, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "Software Engineer",
+        "Backend Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-01",
+          "end": "2025-10"
+        },
+        {
+          "start": "2023-01",
+          "end": "2024-05"
+        },
+        {
+          "start": "2020-11",
+          "end": "2022-12"
+        }
+      ]
+    },
+    "h21": {
+      "skills": [
+        "javascript",
+        "git",
+        "mongodb",
+        "node.js",
+        "react",
+        "html",
+        "express"
+      ],
+      "years_experience": 4.2,
+      "education": [
+        "M.Tech, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "Software Engineer",
+        "Full Stack Developer"
+      ],
+      "roles": [
+        {
+          "start": "2024-10",
+          "end": "present"
+        },
+        {
+          "start": "2021-08",
+          "end": "2024-06"
+        }
+      ]
+    },
+    "h22": {
+      "skills": [
+        "typescript",
+        "express",
+        "mongodb",
+        "css",
+        "javascript",
+        "git",
+        "node.js"
+      ],
+      "years_experience": 4.2,
+      "education": [
+        "M.Tech, Computer Science, Sample University"
+      ],
+      "titles": [
+        "Software Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2024-04",
+          "end": "present"
+        },
+        {
+          "start": "2021-12",
+          "end": "2024-03"
+        }
+      ]
+    },
+    "h23": {
+      "skills": [
+        "sql",
+        "sklearn",
+        "spark",
+        "tableau",
+        "python"
+      ],
+      "years_experience": 9.2,
+      "education": [
+        "B.Sc, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "Data Analyst",
+        "Data Scientist",
+        "ML Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2023-09",
+          "end": "present"
+        },
+        {
+          "start": "2021-05",
+          "end": "2024-04"
+        },
+        {
+          "start": "2018-03",
+          "end": "2021-04"
+        },
+        {
+          "start": "2016-12",
+          "end": "2018-02"
+        }
+      ]
+    },
+    "h24": {
+      "skills": [
+        "prometheus",
+        "docker",
+        "ansible",
+        "site reliability engineer",
+        "bash",
+        "terraform",
+        "devops engineer",
+        "linux"
+      ],
+      "years_experience": 11.9,
+      "education": [
+        "M.Tech, Computer Science, Example Institute of Technology"
+      ],
+      "titles": [
+        "DevOps Engineer",
+        "Cloud Engineer",
+        "Site Reliability Engineer"
+      ],
+      "roles": [
+        {
+          "start": "2022-12",
+          "end": "present"
+        },
+        {
+          "start": "2019-12",
+          "end": "2022-05"
+        },
+        {
+          "start": "2016-08",
+          "end": "2019-11"
+        },
+        {
+          "start": "2013-09",
+          "end": "2016-07"
+        }
+      ]
+    }
+  },
+  "extract_seconds": {
+    "r01": 1.4995436000172049,
+    "r02": 1.2059160000644624,
+    "r03": 1.119425299926661,
+    "r04": 1.45873259997461,
+    "r05": 1.6766183000290766,
+    "r06": 1.5582550000399351,
+    "r07": 1.4986409000121057,
+    "r08": 1.247507799998857,
+    "r09": 1.2591532000806183,
+    "r10": 0.9124820000724867,
+    "r11": 1.3529452999355271,
+    "r12": 1.1564607999753207,
+    "r13": 1.0557172000408173,
+    "r14": 1.0654636999825016,
+    "r15": 1.3482608000049368,
+    "r16": 1.4370136000216007,
+    "r17": 1.1177927000680938,
+    "r18": 1.3897090000100434,
+    "r19": 1.5135353000368923,
+    "r20": 1.7407163999741897,
+    "r21": 1.42976109997835,
+    "r22": 1.3043683000141755,
+    "r23": 1.092370199970901,
+    "r24": 1.6294114999473095,
+    "r25": 1.4500476999673992,
+    "r26": 1.4972508999053389,
+    "r27": 1.655775299994275,
+    "r28": 1.485514699947089,
+    "r29": 1.643522100057453,
+    "r30": 1.5444428001064807,
+    "h01": 1.5948558999225497,
+    "h02": 1.4456007999833673,
+    "h03": 1.8747244999976829,
+    "h04": 1.4620159999467432,
+    "h05": 1.646299000014551,
+    "h06": 1.4478718000464141,
+    "h07": 1.3313346999930218,
+    "h08": 1.467770399991423,
+    "h09": 1.5984587999992073,
+    "h10": 1.2205119000282139,
+    "h11": 1.3677166000707075,
+    "h12": 1.2984728999435902,
+    "h13": 1.2262244999874383,
+    "h14": 1.4700012999819592,
+    "h15": 1.3981076000491157,
+    "h16": 1.8970754999900237,
+    "h17": 1.1972093998920172,
+    "h18": 1.7019960000179708,
+    "h19": 1.1242631999775767,
+    "h20": 1.26907330006361,
+    "h21": 1.577394700027071,
+    "h22": 1.1488714000442997,
+    "h23": 1.3744367000181228,
+    "h24": 1.2731037000194192
+  },
+  "jd_extractions": {
+    "jd1": {
+      "required_skills": [
+        "python",
+        "fastapi",
+        "sql",
+        "relational database design"
+      ],
+      "preferred_skills": [
+        "docker",
+        "aws"
+      ],
+      "min_years_experience": 3.0,
+      "education": [
+        "B.Tech/B.E. in Computer Science or similar"
+      ],
+      "titles": [
+        "Backend Engineer"
+      ]
+    },
+    "jd2": {
+      "required_skills": [
+        "python",
+        "pandas",
+        "scikit-learn",
+        "sql"
+      ],
+      "preferred_skills": [
+        "pytorch",
+        "spark"
+      ],
+      "min_years_experience": 2.0,
+      "education": [
+        "Computer Science",
+        "Statistics"
+      ],
+      "titles": [
+        "Data Scientist"
+      ]
+    },
+    "jd3": {
+      "required_skills": [
+        "react",
+        "typescript",
+        "javascript",
+        "css"
+      ],
+      "preferred_skills": [
+        "jest",
+        "redux"
+      ],
+      "min_years_experience": 2.0,
+      "education": [
+        "Computer Science or similar"
+      ],
+      "titles": [
+        "Frontend Engineer"
+      ]
+    }
+  },
+  "rankings": {
+    "jd1": [
+      {
+        "resume": "h18",
+        "score": 84.0
+      },
+      {
+        "resume": "h08",
+        "score": 81.4
+      },
+      {
+        "resume": "r20",
+        "score": 79.7
+      },
+      {
+        "resume": "h11",
+        "score": 79.3
+      },
+      {
+        "resume": "r29",
+        "score": 76.0
+      },
+      {
+        "resume": "h07",
+        "score": 74.6
+      },
+      {
+        "resume": "r28",
+        "score": 71.2
+      },
+      {
+        "resume": "r07",
+        "score": 66.1
+      },
+      {
+        "resume": "h23",
+        "score": 64.5
+      },
+      {
+        "resume": "r23",
+        "score": 62.8
+      },
+      {
+        "resume": "r14",
+        "score": 59.4
+      },
+      {
+        "resume": "r17",
+        "score": 59.0
+      },
+      {
+        "resume": "r25",
+        "score": 56.3
+      },
+      {
+        "resume": "r26",
+        "score": 56.2
+      },
+      {
+        "resume": "h02",
+        "score": 56.0
+      },
+      {
+        "resume": "h14",
+        "score": 55.4
+      },
+      {
+        "resume": "h12",
+        "score": 55.1
+      },
+      {
+        "resume": "h09",
+        "score": 55.0
+      },
+      {
+        "resume": "h16",
+        "score": 55.0
+      },
+      {
+        "resume": "h05",
+        "score": 54.8
+      },
+      {
+        "resume": "h24",
+        "score": 54.3
+      },
+      {
+        "resume": "r09",
+        "score": 51.6
+      },
+      {
+        "resume": "r27",
+        "score": 50.4
+      },
+      {
+        "resume": "r11",
+        "score": 50.2
+      },
+      {
+        "resume": "h22",
+        "score": 49.7
+      },
+      {
+        "resume": "h17",
+        "score": 49.3
+      },
+      {
+        "resume": "h21",
+        "score": 48.6
+      },
+      {
+        "resume": "h20",
+        "score": 48.5
+      },
+      {
+        "resume": "r24",
+        "score": 48.2
+      },
+      {
+        "resume": "h06",
+        "score": 48.2
+      },
+      {
+        "resume": "r18",
+        "score": 48.0
+      },
+      {
+        "resume": "h19",
+        "score": 48.0
+      },
+      {
+        "resume": "h04",
+        "score": 47.8
+      },
+      {
+        "resume": "r01",
+        "score": 47.5
+      },
+      {
+        "resume": "r15",
+        "score": 47.5
+      },
+      {
+        "resume": "r30",
+        "score": 47.1
+      },
+      {
+        "resume": "h03",
+        "score": 46.9
+      },
+      {
+        "resume": "h10",
+        "score": 46.5
+      },
+      {
+        "resume": "r21",
+        "score": 46.4
+      },
+      {
+        "resume": "h01",
+        "score": 46.3
+      },
+      {
+        "resume": "r12",
+        "score": 46.2
+      },
+      {
+        "resume": "r19",
+        "score": 46.0
+      },
+      {
+        "resume": "h13",
+        "score": 45.8
+      },
+      {
+        "resume": "h15",
+        "score": 45.8
+      },
+      {
+        "resume": "r05",
+        "score": 44.0
+      },
+      {
+        "resume": "r10",
+        "score": 43.4
+      },
+      {
+        "resume": "r13",
+        "score": 42.8
+      },
+      {
+        "resume": "r03",
+        "score": 40.8
+      },
+      {
+        "resume": "r02",
+        "score": 40.6
+      },
+      {
+        "resume": "r06",
+        "score": 39.0
+      },
+      {
+        "resume": "r08",
+        "score": 39.0
+      },
+      {
+        "resume": "r16",
+        "score": 37.5
+      },
+      {
+        "resume": "r22",
+        "score": 32.3
+      },
+      {
+        "resume": "r04",
+        "score": 30.3
+      }
+    ],
+    "jd2": [
+      {
+        "resume": "h14",
+        "score": 84.1
+      },
+      {
+        "resume": "h23",
+        "score": 81.4
+      },
+      {
+        "resume": "h02",
+        "score": 78.5
+      },
+      {
+        "resume": "h12",
+        "score": 75.5
+      },
+      {
+        "resume": "r25",
+        "score": 71.0
+      },
+      {
+        "resume": "r26",
+        "score": 70.9
+      },
+      {
+        "resume": "r09",
+        "score": 70.7
+      },
+      {
+        "resume": "r03",
+        "score": 70.3
+      },
+      {
+        "resume": "r11",
+        "score": 69.6
+      },
+      {
+        "resume": "r06",
+        "score": 66.6
+      },
+      {
+        "resume": "h08",
+        "score": 62.8
+      },
+      {
+        "resume": "h11",
+        "score": 61.8
+      },
+      {
+        "resume": "h18",
+        "score": 60.4
+      },
+      {
+        "resume": "r20",
+        "score": 54.0
+      },
+      {
+        "resume": "h07",
+        "score": 53.3
+      },
+      {
+        "resume": "r29",
+        "score": 51.0
+      },
+      {
+        "resume": "r17",
+        "score": 45.2
+      },
+      {
+        "resume": "r30",
+        "score": 44.4
+      },
+      {
+        "resume": "r28",
+        "score": 44.3
+      },
+      {
+        "resume": "r07",
+        "score": 44.2
+      },
+      {
+        "resume": "r16",
+        "score": 42.5
+      },
+      {
+        "resume": "h03",
+        "score": 42.4
+      },
+      {
+        "resume": "h17",
+        "score": 42.4
+      },
+      {
+        "resume": "r01",
+        "score": 42.0
+      },
+      {
+        "resume": "h13",
+        "score": 41.9
+      },
+      {
+        "resume": "h09",
+        "score": 41.7
+      },
+      {
+        "resume": "h15",
+        "score": 41.6
+      },
+      {
+        "resume": "h22",
+        "score": 41.4
+      },
+      {
+        "resume": "r14",
+        "score": 41.3
+      },
+      {
+        "resume": "h05",
+        "score": 41.1
+      },
+      {
+        "resume": "h21",
+        "score": 41.1
+      },
+      {
+        "resume": "r12",
+        "score": 40.9
+      },
+      {
+        "resume": "h20",
+        "score": 40.9
+      },
+      {
+        "resume": "r19",
+        "score": 40.5
+      },
+      {
+        "resume": "r24",
+        "score": 40.5
+      },
+      {
+        "resume": "h06",
+        "score": 40.5
+      },
+      {
+        "resume": "h04",
+        "score": 40.3
+      },
+      {
+        "resume": "h16",
+        "score": 40.3
+      },
+      {
+        "resume": "h19",
+        "score": 40.3
+      },
+      {
+        "resume": "r13",
+        "score": 40.1
+      },
+      {
+        "resume": "h24",
+        "score": 40.0
+      },
+      {
+        "resume": "r15",
+        "score": 39.8
+      },
+      {
+        "resume": "r27",
+        "score": 39.5
+      },
+      {
+        "resume": "h10",
+        "score": 39.5
+      },
+      {
+        "resume": "h01",
+        "score": 39.3
+      },
+      {
+        "resume": "r02",
+        "score": 38.8
+      },
+      {
+        "resume": "r21",
+        "score": 38.8
+      },
+      {
+        "resume": "r18",
+        "score": 38.6
+      },
+      {
+        "resume": "r23",
+        "score": 38.6
+      },
+      {
+        "resume": "r08",
+        "score": 38.5
+      },
+      {
+        "resume": "r10",
+        "score": 38.3
+      },
+      {
+        "resume": "r05",
+        "score": 36.4
+      },
+      {
+        "resume": "r22",
+        "score": 34.5
+      },
+      {
+        "resume": "r04",
+        "score": 30.9
+      }
+    ],
+    "jd3": [
+      {
+        "resume": "r18",
+        "score": 97.0
+      },
+      {
+        "resume": "r10",
+        "score": 95.9
+      },
+      {
+        "resume": "r08",
+        "score": 94.4
+      },
+      {
+        "resume": "r21",
+        "score": 88.1
+      },
+      {
+        "resume": "h01",
+        "score": 87.8
+      },
+      {
+        "resume": "h04",
+        "score": 86.9
+      },
+      {
+        "resume": "h19",
+        "score": 85.9
+      },
+      {
+        "resume": "r15",
+        "score": 79.5
+      },
+      {
+        "resume": "h10",
+        "score": 78.5
+      },
+      {
+        "resume": "r24",
+        "score": 78.4
+      },
+      {
+        "resume": "r12",
+        "score": 78.2
+      },
+      {
+        "resume": "h06",
+        "score": 77.4
+      },
+      {
+        "resume": "h22",
+        "score": 76.3
+      },
+      {
+        "resume": "h21",
+        "score": 68.3
+      },
+      {
+        "resume": "h17",
+        "score": 67.3
+      },
+      {
+        "resume": "r02",
+        "score": 62.6
+      },
+      {
+        "resume": "h18",
+        "score": 48.1
+      },
+      {
+        "resume": "r07",
+        "score": 47.9
+      },
+      {
+        "resume": "h07",
+        "score": 47.1
+      },
+      {
+        "resume": "h11",
+        "score": 47.0
+      },
+      {
+        "resume": "r28",
+        "score": 46.2
+      },
+      {
+        "resume": "h20",
+        "score": 45.7
+      },
+      {
+        "resume": "r20",
+        "score": 45.6
+      },
+      {
+        "resume": "h09",
+        "score": 45.4
+      },
+      {
+        "resume": "r01",
+        "score": 44.9
+      },
+      {
+        "resume": "h03",
+        "score": 44.9
+      },
+      {
+        "resume": "h05",
+        "score": 44.8
+      },
+      {
+        "resume": "h13",
+        "score": 44.5
+      },
+      {
+        "resume": "h16",
+        "score": 44.4
+      },
+      {
+        "resume": "r14",
+        "score": 44.2
+      },
+      {
+        "resume": "r27",
+        "score": 44.0
+      },
+      {
+        "resume": "h24",
+        "score": 43.8
+      },
+      {
+        "resume": "r17",
+        "score": 43.7
+      },
+      {
+        "resume": "r30",
+        "score": 43.3
+      },
+      {
+        "resume": "h08",
+        "score": 43.3
+      },
+      {
+        "resume": "r19",
+        "score": 43.1
+      },
+      {
+        "resume": "h15",
+        "score": 43.0
+      },
+      {
+        "resume": "r13",
+        "score": 42.6
+      },
+      {
+        "resume": "r16",
+        "score": 42.4
+      },
+      {
+        "resume": "h12",
+        "score": 41.6
+      },
+      {
+        "resume": "r06",
+        "score": 41.4
+      },
+      {
+        "resume": "r26",
+        "score": 40.7
+      },
+      {
+        "resume": "r05",
+        "score": 40.5
+      },
+      {
+        "resume": "h02",
+        "score": 39.4
+      },
+      {
+        "resume": "h14",
+        "score": 39.2
+      },
+      {
+        "resume": "r25",
+        "score": 38.9
+      },
+      {
+        "resume": "h23",
+        "score": 38.9
+      },
+      {
+        "resume": "r29",
+        "score": 37.2
+      },
+      {
+        "resume": "r22",
+        "score": 36.0
+      },
+      {
+        "resume": "r04",
+        "score": 33.9
+      },
+      {
+        "resume": "r09",
+        "score": 31.0
+      },
+      {
+        "resume": "r23",
+        "score": 30.4
+      },
+      {
+        "resume": "r11",
+        "score": 30.1
+      },
+      {
+        "resume": "r03",
+        "score": 28.7
+      }
+    ]
+  },
+  "rank_seconds": {
+    "jd1": 1.6523201999953017,
+    "jd2": 1.4646786999655887,
+    "jd3": 1.5379793000174686
+  }
+}

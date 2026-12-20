@@ -19,16 +19,37 @@ def _years(v: float) -> float:
     return round(float(v), 1)
 
 
+class Role(BaseModel):
+    start: str = Field(description="Role start as YYYY-MM")
+    end: str = Field(description="Role end as YYYY-MM, or 'present' if the role is current")
+
+    @field_validator("start", "end")
+    @classmethod
+    def _trim(cls, v: str) -> str:
+        return v.strip()[:20]
+
+
+_TITLE_TAILS = {"engineer", "developer", "architect", "analyst", "scientist", "manager",
+                "administrator", "consultant", "intern"}
+
+
+def _not_title(s: str) -> bool:
+    return s.split()[-1] not in _TITLE_TAILS if s.split() else False
+
+
 class ResumeExtraction(BaseModel):
     skills: list[str] = Field(description="Skills explicitly stated in the resume")
     years_experience: float = Field(description="Total professional work experience in years")
     education: list[str] = Field(description='One entry per degree: "Degree, Field, Institution"')
     titles: list[str] = Field(description="Job titles held")
+    roles: list[Role] = Field(
+        default_factory=list, description="Every dated job, newest or oldest first, overlaps included"
+    )
 
     @field_validator("skills")
     @classmethod
     def _skills(cls, v: list[str]) -> list[str]:
-        return _norm(v, True, 60)
+        return [s for s in _norm(v, True, 60) if _not_title(s)]
 
     @field_validator("education", "titles")
     @classmethod
@@ -39,6 +60,11 @@ class ResumeExtraction(BaseModel):
     @classmethod
     def _yrs(cls, v: float) -> float:
         return _years(v)
+
+    @field_validator("roles")
+    @classmethod
+    def _roles(cls, v: list[Role]) -> list[Role]:
+        return v[:30]
 
 
 class JobExtraction(BaseModel):

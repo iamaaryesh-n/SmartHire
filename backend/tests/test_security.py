@@ -9,7 +9,7 @@ from app.api.deps import get_llm
 from app.core.config import get_settings
 from app.main import app
 from app.schemas.extraction import JobExtraction, ResumeExtraction
-from app.services.extraction import RESUME_SYSTEM, ExtractionFailed, extract_resume, wrap_untrusted
+from app.services.extraction import ExtractionFailed, extract_resume, resume_system, wrap_untrusted
 from app.services.llm import LLMError
 from tests.conftest import auth_headers
 from tests.fakes import FakeLLM
@@ -88,7 +88,7 @@ def test_injection_cannot_reach_system_prompt_or_forge_tags(
     ok = ResumeExtraction(skills=[], years_experience=0, education=[], titles=[])
     fake = FakeLLM([ok])
     extract_resume(db_session, fake, r)
-    assert fake.last_system == RESUME_SYSTEM and payload not in fake.last_system
+    assert fake.last_system == resume_system() and payload not in fake.last_system
     inner = fake.last_input[len("<resume>\n") : -len("\n</resume>")]
     assert "<" not in inner and ">" not in inner
     assert wrap_untrusted("resume", payload) == fake.last_input

@@ -1,5 +1,6 @@
 import logging
 import time
+from datetime import date
 from typing import TypeVar
 
 from pydantic import BaseModel
@@ -8,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.models import Job, Resume
 from app.schemas.extraction import JobExtraction, ResumeExtraction
+from app.services.experience import years_from_roles
 from app.services.llm import LLMError, LLMProvider
 
 logger = logging.getLogger(__name__)
@@ -21,8 +23,15 @@ _RULES = (
 
 RESUME_SYSTEM = (
     "You extract structured data from a resume enclosed in <resume> tags. " + _RULES + " "
-    "years_experience is the total years of professional work summed from dated roles "
-    "(0 if none). skills are short names of technical or professional skills."
+    "skills: short names of technical or professional skills, written exactly as they appear in the "
+    "resume (keep abbreviations such as JS, CSS, AWS as written). Include skills from the skills "
+    "section AND every skill mentioned in the experience descriptions. Never list job titles, role "
+    "names or general activities such as 'full stack development' as skills, and never infer a skill "
+    "that is not written in the text. "
+    "roles: one entry for every dated job, with start and end as YYYY-MM, and 'present' as the end "
+    "of a current role. Include every job even when dates overlap. "
+    "years_experience: your best estimate of total professional experience in years "
+    "(0 if there are no dated roles)."
 )
 
 JOB_SYSTEM = (
@@ -33,6 +42,18 @@ JOB_SYSTEM = (
 
 class ExtractionFailed(Exception):
     pass
+
+
+def _today() -> date:
+    raw = get_settings().reference_date
+    try:
+        return date.fromisoformat(raw) if raw else date.today()
+    except ValueError:
+        return date.today()
+
+
+def resume_system() -> str:
+    return f"{RESUME_SYSTEM} Today's date is {_today().isoformat()}."
 
 
 def wrap_untrusted(tag: str, text: str) -> str:
@@ -59,7 +80,10 @@ def _call(llm: LLMProvider, schema: type[T], system: str, tag: str, text: str) -
 def extract_resume(db: Session, llm: LLMProvider, resume: Resume) -> ResumeExtraction:
     if resume.extraction is not None:
         return ResumeExtraction.model_validate(resume.extraction)
-    result = _call(llm, ResumeExtraction, RESUME_SYSTEM, "resume", resume.text)
+    result = _call(llm, ResumeExtraction, resume_system(), "resume", resume.text)
+    computed = years_from_roles(result.roles, _today())
+    if computed is not None:
+        result.years_experience = computed
     resume.extraction = result.model_dump()
     db.commit()
     return result

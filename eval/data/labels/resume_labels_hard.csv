@@ -1,0 +1,25 @@
+resume_id,skills,years_experience,features
+h01,CSS;HTML;JavaScript;Jest;React;Redux;Tailwind CSS;TypeScript;Webpack,5.1,
+h02,Jupyter;PyTorch;SQL;Spark;TensorFlow;pandas,4.5,overlap;two_column
+h03,Hibernate;JUnit;Jenkins;Kafka;Maven;MySQL;Spring Boot,3.2,aliases;gap
+h04,CSS;Express;JavaScript;Node.js;React;TypeScript,5.4,aliases;two_column
+h05,Ansible;Bash;Docker;Jenkins;Linux;Prometheus,4.1,overlap;present
+h06,CSS;Express;Git;HTML;JavaScript;Node.js;React,8.4,gap;present;two_column
+h07,Django;Docker;FastAPI;Git;PostgreSQL;Python;REST APIs;Redis,7.0,aliases;present
+h08,Docker;FastAPI;Git;PostgreSQL;Python;REST APIs;SQL,6.7,aliases;overlap;present;two_column
+h09,AWS;Ansible;Bash;Kubernetes;Linux;Prometheus;Terraform,8.8,gap;no_skills_section
+h10,CSS;HTML;Jest;Redux;Tailwind CSS;TypeScript;Webpack,5.3,no_skills_section;two_column
+h11,AWS;Django;Docker;Flask;Git;Python;SQL,3.2,aliases;no_skills_section;overlap
+h12,NumPy;PyTorch;Python;Spark;Tableau;TensorFlow;scikit-learn,4.8,aliases;gap;no_skills_section;two_column
+h13,Hibernate;JUnit;Java;Jenkins;Kafka;Maven;Spring Boot,6.5,no_skills_section;present
+h14,Jupyter;SQL;Spark;Tableau;pandas;scikit-learn,5.2,no_skills_section;overlap;present;two_column
+h15,Hibernate;JUnit;Jenkins;Kafka;Maven;MySQL;Spring Boot,5.9,aliases;gap;no_skills_section;present
+h16,Ansible;Bash;Docker;Jenkins;Kubernetes;Linux;Terraform,6.5,aliases;no_skills_section;present;two_column
+h17,CSS;Express;Git;MongoDB;Node.js;React,3.5,overlap
+h18,Docker;FastAPI;Flask;PostgreSQL;Python;REST APIs;Redis;SQL,8.2,gap;two_column
+h19,CSS;Express;Git;HTML;JavaScript;MongoDB;React;TypeScript,8.0,aliases
+h20,Hibernate;JUnit;Jenkins;Maven;MySQL;Spring Boot,5.0,aliases;overlap;two_column
+h21,Express;Git;HTML;JavaScript;MongoDB;Node.js;React,4.2,gap;present
+h22,CSS;Express;Git;JavaScript;MongoDB;Node.js;TypeScript,4.2,present;two_column
+h23,PyTorch;Python;SQL;Spark;Tableau;scikit-learn,9.2,aliases;overlap;present
+h24,Ansible;Bash;Docker;Linux;Prometheus;Terraform,11.9,aliases;gap;present;two_column

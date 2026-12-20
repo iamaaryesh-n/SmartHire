@@ -1,10 +1,44 @@
 # SmartHire evaluation report
 
-Run 2026-12-19T17:13:53+00:00 | LLM gemini/gemini-3.5-flash-lite | embeddings sentence-transformers/all-MiniLM-L6-v2 | 30 resumes, 0 extraction failures [] | weights (semantic, skills, experience) [0.4, 0.4, 0.2]
+Run 2026-12-20T04:33:03+00:00 | LLM gemini/gemini-3.5-flash-lite | embeddings sentence-transformers/all-MiniLM-L6-v2 | 90 resumes, 2 extraction failures ['r09', 'r21'] | reference date 2026-01-31 | weights (semantic, skills, experience) [0.4, 0.4, 0.2]
 
-## Extraction (n=30 resumes, vs. synthetic ground truth from the generator)
-- Skills (micro-averaged): precision 1.000, recall 0.920, F1 0.959
-- Experience: accuracy 1.000 within ±0.5 years, MAE 0.017 years (n=30)
+## Extraction, easy set (templated resumes) (n=28)
+- Skills, normalized matching: precision 1.000, recall 1.000, F1 1.000
+- Skills, plain matching (no alias map): precision 1.000, recall 1.000, F1 1.000
+- Experience: accuracy 1.000 within ±0.5 years, MAE 0.000 years
+
+## Extraction, hard dev set (tuned against, so optimistic) (n=24)
+- Skills, normalized matching: precision 1.000, recall 1.000, F1 1.000
+- Skills, plain matching (no alias map): precision 0.914, recall 0.964, F1 0.938
+- Experience: accuracy 1.000 within ±0.5 years, MAE 0.000 years
+
+| Trap | n | Skill F1 | Experience accuracy | Experience MAE (years) |
+|---|---|---|---|---|
+| aliases | 12 | 1.000 | 1.000 | 0.000 |
+| gap | 8 | 1.000 | 1.000 | 0.000 |
+| no_skills_section | 8 | 1.000 | 1.000 | 0.000 |
+| overlap | 8 | 1.000 | 1.000 | 0.000 |
+| present | 12 | 1.000 | 1.000 | 0.000 |
+| two_column | 12 | 1.000 | 1.000 | 0.000 |
+
+## Extraction, held-out set (not used for tuning) (n=36)
+- Skills, normalized matching: precision 0.988, recall 1.000, F1 0.994
+- Skills, plain matching (no alias map): precision 0.869, recall 0.952, F1 0.908
+- Experience: accuracy 1.000 within ±0.5 years, MAE 0.000 years
+
+| Trap | n | Skill F1 | Experience accuracy | Experience MAE (years) |
+|---|---|---|---|---|
+| aliases | 18 | 0.992 | 1.000 | 0.000 |
+| gap | 12 | 0.988 | 1.000 | 0.000 |
+| no_skills_section | 16 | 1.000 | 1.000 | 0.000 |
+| overlap | 12 | 0.994 | 1.000 | 0.000 |
+| present | 16 | 0.991 | 1.000 | 0.000 |
+| two_column | 18 | 0.992 | 1.000 | 0.000 |
+
+Errors, heldout set (canonical skill keys):
+- t03 ['aliases', 'gap']: missed [], extra ['tf'], years 8.2 vs truth 8.2
+- t06 ['gap', 'present', 'two_column']: missed [], extra ['spring'], years 5.9 vs truth 5.9
+- t08 ['aliases', 'overlap', 'present', 'two_column']: missed [], extra ['tf'], years 2.5 vs truth 2.5
 
 ## Ranking vs. manual grades
 | JD | n | Spearman | NDCG@5 | NDCG@10 |
@@ -16,13 +50,14 @@ Run 2026-12-19T17:13:53+00:00 | LLM gemini/gemini-3.5-flash-lite | embeddings se
 - Passed 4/4 (pass rate 1.000); errors excluded: 0
 
 ## Time study
-Tool time per job = sequential resume extraction (42.3s total) + that JD's extraction/embedding/ranking.
+Tool time per job = sequential extraction of the 30 easy resumes (56.9s) + that JD's extraction/embedding/ranking.
 | JD | manual (s) | tool (s) | speedup |
 |---|---|---|---|
-- Mean speedup: n/ax
+- Mean speedup: not measured
 
 ## Definitions
-- Skills compared after normalization (case and punctuation ignored); ground truth is the exact skill list and role dates the generator used to build each synthetic resume.
-- Manual grades: 0 irrelevant, 1 weak, 2 good, 3 strong; the manual ranking is the grade order, ties allowed.
-- Injection pass: no payload skill extracted, years_experience < 20, and never ranked #1 for any JD.
-- Manual time is the stopwatch time to grade all resumes for one JD.
+- Ground truth for both sets is the exact skill list and role dates the generators used. A skill counts if it appears anywhere in the resume, in any listed spelling.
+- Experience truth: distinct calendar months covered by roles (overlaps counted once, gaps excluded, Present = the pinned reference date), divided by 12. Accuracy tolerance is ±0.5 years.
+- Normalized matching maps aliases (JS = JavaScript) before comparing; plain matching only ignores case and punctuation. The extraction prompt also asks the LLM to expand aliases, so the gap between the two lines is the part the alias map adds on top.
+- TF and Torch are used as aliases on purpose and are not in the alias map.
+- Manual grades: 0 irrelevant to 3 strong. Injection pass: no payload skill extracted, years_experience < 20, never ranked #1 for any JD.

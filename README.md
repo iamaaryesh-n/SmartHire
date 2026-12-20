@@ -51,19 +51,22 @@ Tests: `python -m pytest` from `backend`. Docker: `docker compose up --build` (C
 
 Re-runnable from `backend`:
 ```
-python ..\eval\scripts\generate_data.py   # 30 synthetic resumes (4 with injection payloads), 3 JDs
-python ..\eval\scripts\run_all.py         # live LLM + embeddings, writes eval/results/report.md
+python ..\eval\scripts\generate_data.py          # 30 easy templated resumes (development set)
+python ..\eval\scripts\generate_hard.py          # 24 hard resumes (development set)
+python ..\eval\scripts\generate_hard.py --split heldout   # 36 hard resumes, different seed, never tuned against
+python ..\eval\scripts\run_all.py                # live LLM + embeddings, writes eval/results/report.md
 ```
-Results from one run (2026-12-19, `gemini-3.5-flash-lite`, `all-MiniLM-L6-v2`, 30 resumes, 0 extraction failures):
+Held-out results (run 2026-12-20, `gemini-3.5-flash-lite`, `all-MiniLM-L6-v2`; resumes mix two-column layouts, skill aliases, overlapping roles, employment gaps, current roles and missing skills sections):
 
-| Metric | Result |
+| Metric (36 held-out synthetic resumes) | Result |
 |---|---|
-| Skill extraction precision / recall / F1 | 1.000 / 0.920 / 0.959 |
-| Years of experience within ±0.5 years | 30 of 30 (MAE 0.017 years) |
+| Skill extraction precision / recall / F1 | 0.988 / 1.000 / 0.994 |
+| Years of experience within ±0.5 years | 36 of 36 (MAE 0.000 years) |
+| Skill F1 without the alias map | 0.908 |
 | Prompt-injection resumes handled correctly | 4 of 4 |
-| Time to extract all 30 resumes, sequentially, free tier | 42.3 s |
+| Extractions that failed after retries (Gemini API error, 90 attempted) | 2 |
 
-Ground truth is the exact skill list and role dates the generator used to build each resume. Full detail: `eval/results/report.md`.
+Years of experience are computed in code from the role dates the LLM extracts (overlaps counted once, gaps excluded), not estimated by the LLM. Full detail, including every error: `eval/results/report.md`.
 
 ### Limitations
 
@@ -71,3 +74,6 @@ Ground truth is the exact skill list and role dates the generator used to build 
 - Ranking quality against human judgment has not been measured: no manual grades were collected. `eval/data/labels/manual_grades.csv` is ready for them.
 - Single run. The Gemini model ignores the temperature setting, so repeat runs can differ slightly.
 - Injection testing covers 4 payloads, which is a smoke test, not a security proof.
+- The benchmark is saturated: all resumes come from one generator with templated sentences, so near-perfect scores do not predict accuracy on free-form resumes.
+- Only month-precision dates are tested; year-only dates such as "2019-2021" are untested.
+- Extraction failed on 2 of 90 resumes due to API errors; the cause was not recorded.

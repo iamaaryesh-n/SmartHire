@@ -1,0 +1,37 @@
+resume_id,skills,years_experience,features
+t01,AWS;Ansible;Bash;Docker;Jenkins;Kubernetes;Linux;Prometheus;Terraform,12.0,
+t02,AWS;Django;Docker;FastAPI;Flask;PostgreSQL;SQL,5.3,overlap;two_column
+t03,Jupyter;NumPy;Spark;Tableau;TensorFlow;pandas;scikit-learn,8.2,aliases;gap
+t04,CSS;HTML;JavaScript;React;Redux;Tailwind CSS;TypeScript;Webpack,4.6,aliases;two_column
+t05,Django;FastAPI;Flask;REST APIs;Redis;SQL,5.6,overlap;present
+t06,JUnit;Java;Kafka;Maven;MySQL;Spring Boot,5.9,gap;present;two_column
+t07,CSS;Git;JavaScript;MongoDB;React;TypeScript,2.8,aliases;present
+t08,Jupyter;NumPy;Python;Spark;Tableau;TensorFlow;pandas,2.5,aliases;overlap;present;two_column
+t09,Jupyter;NumPy;PyTorch;Python;SQL;Spark;pandas;scikit-learn,8.2,gap;no_skills_section
+t10,Hibernate;Jenkins;Kafka;Maven;MySQL;Spring Boot,2.7,no_skills_section;two_column
+t11,CSS;Express;HTML;JavaScript;MongoDB;Node.js;React;TypeScript,9.8,aliases;no_skills_section;overlap
+t12,HTML;JavaScript;Jest;React;Redux;Tailwind CSS;Webpack,4.2,aliases;gap;no_skills_section;two_column
+t13,Java;Jenkins;Kafka;Maven;MySQL;Spring Boot,8.4,no_skills_section;present
+t14,CSS;Express;Git;HTML;JavaScript;MongoDB;Node.js;React;TypeScript,7.0,no_skills_section;overlap;present;two_column
+t15,CSS;JavaScript;Redux;Tailwind CSS;TypeScript;Webpack,8.1,aliases;gap;no_skills_section;present
+t16,AWS;Django;FastAPI;Git;Python;Redis;SQL,3.6,aliases;no_skills_section;present;two_column
+t17,CSS;HTML;JavaScript;MongoDB;Node.js;React;TypeScript,6.4,overlap
+t18,AWS;Ansible;Docker;Jenkins;Kubernetes;Terraform,4.4,gap;two_column
+t19,Jupyter;Python;Spark;Tableau;pandas;scikit-learn,10.1,aliases
+t20,CSS;Express;Git;HTML;JavaScript;MongoDB;Node.js;React;TypeScript,3.4,aliases;overlap;two_column
+t21,HTML;Jest;React;Redux;Tailwind CSS;Webpack,4.1,gap;present
+t22,JUnit;Jenkins;Kafka;Maven;MySQL;Spring Boot,4.8,present;two_column
+t23,AWS;Ansible;Jenkins;Kubernetes;Linux;Prometheus;Terraform,7.1,aliases;overlap;present
+t24,Hibernate;JUnit;Jenkins;Kafka;Maven;MySQL;Spring Boot,4.4,aliases;gap;present;two_column
+t25,CSS;JavaScript;React;Redux;Tailwind CSS;Webpack,6.9,no_skills_section
+t26,NumPy;PyTorch;Spark;Tableau;TensorFlow;pandas;scikit-learn,3.1,no_skills_section;overlap;two_column
+t27,CSS;Git;HTML;JavaScript;MongoDB;Node.js;React;TypeScript,7.8,aliases;gap;no_skills_section
+t28,Express;Git;HTML;JavaScript;MongoDB;React,3.4,aliases;no_skills_section;two_column
+t29,AWS;Bash;Docker;Jenkins;Kubernetes;Prometheus;Terraform,3.6,no_skills_section;overlap;present
+t30,Hibernate;JUnit;Java;Jenkins;Kafka;Maven;MySQL;Spring Boot,7.9,gap;no_skills_section;present;two_column
+t31,Hibernate;JUnit;Java;Jenkins;MySQL;Spring Boot,6.0,aliases;no_skills_section;present
+t32,Express;Git;HTML;MongoDB;Node.js;TypeScript,8.8,aliases;no_skills_section;overlap;present;two_column
+t33,AWS;Ansible;Docker;Jenkins;Kubernetes;Prometheus;Terraform,3.3,gap
+t34,CSS;HTML;Jest;React;Tailwind CSS;TypeScript,10.3,two_column
+t35,Hibernate;JUnit;Java;Jenkins;Kafka;Maven;MySQL;Spring Boot,4.5,aliases;overlap
+t36,CSS;Express;Git;HTML;JavaScript;MongoDB;React;TypeScript,5.2,aliases;gap;two_column
