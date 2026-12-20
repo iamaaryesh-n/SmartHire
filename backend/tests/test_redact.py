@@ -73,7 +73,7 @@ def test_score_ignores_names_and_filenames(client) -> None:  # type: ignore[no-u
     h = auth_headers(client, "a@example.com")
     jid = client.post("/api/jobs", json=JOB, headers=h).json()["id"]
     for name, who in (("alice_smith.pdf", "Alice Smith"), ("rahul_verma.pdf", "Rahul Verma")):
-        text = f"{who} is a Python developer with five years of experience building FastAPI services"
+        text = f"{who} is a Python developer with five years of experience building FastAPI services and Docker"
         files = {"file": (name, make_pdf(text=text), "application/pdf")}
         client.post(f"/api/jobs/{jid}/resumes", files=files, headers=h)
     _use(FakeLLM([JOB_X, RES_A, RES_A]), FakeEmbedder())

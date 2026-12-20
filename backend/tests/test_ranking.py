@@ -12,7 +12,7 @@ from tests.fakes import FakeEmbedder, FakeLLM
 from tests.pdf_factory import make_pdf
 
 JOB = {"title": "Backend Engineer", "description": "Python, FastAPI and SQL experience needed."}
-TEXT_A = "Jane Doe Python developer with five years of experience building FastAPI services"
+TEXT_A = "Jane Doe Python developer with five years of experience building FastAPI services and Docker"
 TEXT_B = "John Roe Java developer with ten years of experience building Spring services"
 JOB_X = JobExtraction(required_skills=["python", "fastapi", "sql"], preferred_skills=["docker"],
                       min_years_experience=3, education=[], titles=["Backend Engineer"])

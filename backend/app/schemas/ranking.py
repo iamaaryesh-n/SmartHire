@@ -24,6 +24,7 @@ class RankedCandidate(BaseModel):
     years_experience: float
     explanation: str
     evidence: list[Evidence]
+    summary: str | None = None
 
 
 class FailedResume(BaseModel):

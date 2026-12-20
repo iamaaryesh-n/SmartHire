@@ -1,11 +1,19 @@
+import os
 from typing import Protocol, TypeVar
 
-from langchain_core.language_models.chat_models import BaseChatModel
-from pydantic import BaseModel
+os.environ.setdefault("LANGSMITH_TRACING", "false")  # never send resume text to a tracing service
+os.environ.setdefault("LANGCHAIN_TRACING_V2", "false")
 
-from app.core.config import get_settings
+from langchain_core.language_models.chat_models import BaseChatModel  # noqa: E402
+from langchain_core.prompts import ChatPromptTemplate  # noqa: E402
+from pydantic import BaseModel  # noqa: E402
+
+from app.core.config import get_settings  # noqa: E402
 
 T = TypeVar("T", bound=BaseModel)
+
+# Untrusted text is only ever a template *variable*, so braces in it are never interpreted.
+PROMPT = ChatPromptTemplate.from_messages([("system", "{system}"), ("human", "{doc}")])
 
 
 class LLMError(Exception):
@@ -22,8 +30,8 @@ class _LangChainProvider:
 
     def extract(self, schema: type[T], system_prompt: str, untrusted_input: str) -> T:
         try:
-            chain = self._model.with_structured_output(schema)
-            result = chain.invoke([("system", system_prompt), ("human", untrusted_input)])
+            chain = PROMPT | self._model.with_structured_output(schema)
+            result = chain.invoke({"system": system_prompt, "doc": untrusted_input})
             if isinstance(result, dict):
                 result = schema.model_validate(result)
             if not isinstance(result, schema):

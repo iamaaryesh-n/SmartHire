@@ -96,18 +96,11 @@ def _resume_vectors(
     return np.ascontiguousarray(stacked, dtype=np.float32)
 
 
-def rank_job(db: Session, llm: LLMProvider, embedder: Embedder, job: Job) -> RankingOut:
-    jx = extract_job(db, llm, job)
-    ready: list[tuple[Resume, ResumeExtraction]] = []
-    failed: list[FailedResume] = []
-    for r in resumes_repo.list_for_job(db, job.owner_id, job.id):
-        try:
-            ready.append((r, extract_resume(db, llm, r)))
-        except ExtractionFailed:
-            failed.append(FailedResume(resume_id=r.id, display_name=r.display_name))
+def score_candidates(
+    db: Session, embedder: Embedder, jx: JobExtraction, ready: list[tuple[Resume, ResumeExtraction]]
+) -> list[RankedCandidate]:
     if not ready:
-        return RankingOut(ranked=[], failed=failed)
-
+        return []
     index = faiss.IndexFlatIP(embedder.dim)
     index.add(_resume_vectors(db, embedder, ready))
     sims, ids = index.search(embedder.embed([job_profile(jx)]), len(ready))
@@ -138,4 +131,4 @@ def rank_job(db: Session, llm: LLMProvider, embedder: Embedder, job: Job) -> Ran
     out.sort(key=lambda c: (-c.score, c.resume_id))
     for i, c in enumerate(out, 1):
         c.rank = i
-    return RankingOut(ranked=out, failed=failed)
+    return out

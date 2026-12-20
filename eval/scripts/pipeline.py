@@ -18,7 +18,7 @@ from app.models import Job, Resume, User  # noqa: E402
 from app.services.embeddings import get_embedder  # noqa: E402
 from app.services.extraction import ExtractionFailed, extract_resume  # noqa: E402
 from app.services.llm import get_provider  # noqa: E402
-from app.services.ranking import rank_job  # noqa: E402
+from app.services.workflows import rank_job  # noqa: E402
 from app.utils.pdf import parse_pdf  # noqa: E402
 
 DATA = Path(__file__).resolve().parents[1] / "data"

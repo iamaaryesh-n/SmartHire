@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     rate_limit_llm: int = 10
     reference_date: str = ""  # ISO date; empty means today. Pinned in evaluation for reproducibility.
     redact_pii: bool = True
+    summary_top_n: int = 5
 
     @field_validator("jwt_secret")
     @classmethod

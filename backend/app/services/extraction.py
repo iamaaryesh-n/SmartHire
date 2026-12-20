@@ -81,8 +81,13 @@ def _call(llm: LLMProvider, schema: type[T], system: str, tag: str, text: str) -
     raise ExtractionFailed(last)
 
 
-def extract_from_text(llm: LLMProvider, text: str) -> ResumeExtraction:
-    result = _call(llm, ResumeExtraction, resume_system(), "resume", text)
+RETRY_NOTE = (" Correction: some skills in your previous answer do not appear in the resume text. "
+              "List only skills that are written in the text.")
+
+
+def extract_from_text(llm: LLMProvider, text: str, retry: bool = False) -> ResumeExtraction:
+    system = resume_system() + (RETRY_NOTE if retry else "")
+    result = _call(llm, ResumeExtraction, system, "resume", text)
     computed = years_from_roles(result.roles, _today())
     if computed is not None:
         result.years_experience = computed
@@ -92,8 +97,10 @@ def extract_from_text(llm: LLMProvider, text: str) -> ResumeExtraction:
 def extract_resume(db: Session, llm: LLMProvider, resume: Resume) -> ResumeExtraction:
     if resume.extraction is not None:
         return ResumeExtraction.model_validate(resume.extraction)
+    from app.services.resume_graph import run_resume_graph  # local import avoids a cycle
+
     text = redact(resume.text) if get_settings().redact_pii else resume.text
-    result = extract_from_text(llm, text)
+    result = run_resume_graph(llm, text)
     resume.extraction = result.model_dump()
     db.commit()
     return result
