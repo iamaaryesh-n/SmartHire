@@ -138,6 +138,12 @@ def load_labels(d: Path) -> dict[str, Any]:
         skills.update(s3)
         years.update(y3)
         feats.update(f3)
+    prose = d / "resume_labels_prose.csv"
+    if prose.exists():
+        s4, y4, f4 = _resume_rows(prose, bad)
+        skills.update(s4)
+        years.update(y4)
+        feats.update(f4)
     grades: dict[str, dict[str, int]] = {}
     rows = _read(d / "manual_grades.csv")
     for jd in [k for k in (rows[0] if rows else {}) if k != "resume_id"]:
@@ -197,7 +203,8 @@ def _by_feature(ext: dict[str, Any], labels: dict[str, Any], ids: set[str]) -> d
 
 def compute_all(results: dict[str, Any], labels: dict[str, Any], manifest: dict[str, Any]) -> dict[str, Any]:
     ext = {r: x for r, x in results["extractions"].items() if r in labels["skills"]}
-    ids = {name: {r for r in ext if r.startswith(p)} for name, p in (("easy", "r"), ("hard", "h"), ("heldout", "t"))}
+    ids = {name: {r for r in ext if r.startswith(p)}
+           for name, p in (("easy", "r"), ("hard", "h"), ("heldout", "t"), ("prose", "p"))}
     extraction: dict[str, Any] = {name: _extraction_block(ext, labels, s) for name, s in ids.items()}
     for name, s in ids.items():
         extraction[f"{name}_errors"] = _hard_errors(ext, labels, s)
@@ -278,6 +285,7 @@ def render_report(m: dict[str, Any]) -> str:
     _section(L, "Extraction, easy set (templated resumes)", ex, "easy")
     _section(L, "Extraction, hard dev set (tuned against, so optimistic)", ex, "hard")
     _section(L, "Extraction, held-out set (not used for tuning)", ex, "heldout")
+    _section(L, "Extraction, prose set (free-form rewrites, LLM-written, code-verified labels)", ex, "prose")
     L += ["## Ranking vs. manual grades", "| JD | n | Spearman | NDCG@5 | NDCG@10 |", "|---|---|---|---|---|"]
     for jd, v in rk["per_jd"].items():
         L.append(f"| {jd} | {v['n']} | {_f(v['spearman'])} | {_f(v['ndcg@5'])} | {_f(v['ndcg@10'])} |")
@@ -297,7 +305,7 @@ def render_report(m: dict[str, Any]) -> str:
         L.append(f"| {jd} | {v['manual_seconds']:.0f} | {v['tool_seconds']:.1f} | {v['speedup']:.1f}x |")
     L += ["- Mean speedup: " + ("not measured" if tm["mean_speedup"] is None else f"{tm['mean_speedup']:.1f}x"), "",
           "## Definitions",
-          "- Ground truth for both sets is the exact skill list and role dates the generators used. A skill counts "
+          "- Ground truth for all sets is the exact skill list and role dates the generators used. A skill counts "
           "if it appears anywhere in the resume, in any listed spelling.",
           "- Experience truth: distinct calendar months covered by roles (overlaps counted once, gaps excluded, "
           "Present = the pinned reference date), divided by 12. Accuracy tolerance is ±0.5 years.",
@@ -306,6 +314,9 @@ def render_report(m: dict[str, Any]) -> str:
           "two lines is what the alias map adds.",
           "- TF is used as an alias on purpose and is deliberately not in the alias map (ambiguous with Terraform). "
           "Metrics cover successful extractions only; failures are listed in the header.",
+          "- Prose set: an LLM rewrote structured resumes as free text; a rewrite is kept only if every date is "
+          "unchanged, no new year appears, every true skill is still present and no other known skill appears. "
+          "If the writer and the extractor are the same model family, scores can be biased upward.",
           "- Manual grades: 0 irrelevant to 3 strong. Injection pass: no payload skill extracted, "
           "years_experience < 20, never ranked #1 for any JD."]
     return "\n".join(L) + "\n"

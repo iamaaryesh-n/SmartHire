@@ -1,0 +1,29 @@
+resume_id,skills,years_experience,features
+p01,CSS;Express;Git;HTML;MongoDB;TypeScript,6.9,style0
+p02,AWS;Django;Docker;Git;PostgreSQL;Python;REST APIs;Redis;SQL,7.8,aliases;overlap;style1
+p03,CSS;JavaScript;Jest;React;Redux;TypeScript;Webpack,3.2,gap;present;style2
+p04,CSS;Express;Git;HTML;MongoDB;TypeScript,6.2,aliases;present;style3
+p05,Jupyter;NumPy;SQL;Spark;TensorFlow;pandas;scikit-learn,5.8,aliases;gap;no_skills_section;style1
+p06,Jupyter;NumPy;PyTorch;Tableau;pandas;scikit-learn,8.4,aliases;no_skills_section;overlap;present;style3
+p07,Express;Git;HTML;JavaScript;MongoDB;Node.js;TypeScript,3.1,gap;style0
+p08,Hibernate;Java;Jenkins;Kafka;Maven;MySQL;Spring Boot,5.1,aliases;style1
+p09,AWS;Ansible;Bash;Docker;Jenkins;Kubernetes;Linux;Prometheus;Terraform,6.8,overlap;present;style2
+p10,CSS;Express;Git;JavaScript;MongoDB;Node.js;React;TypeScript,5.9,aliases;gap;present;style3
+p11,CSS;Git;HTML;JavaScript;Node.js;React,5.8,no_skills_section;style0
+p12,Hibernate;JUnit;Java;Jenkins;Kafka;Maven;MySQL;Spring Boot,7.3,aliases;no_skills_section;overlap;style1
+p13,Hibernate;JUnit;Java;Jenkins;Kafka;Maven;MySQL;Spring Boot,7.0,gap;no_skills_section;present;style2
+p14,Express;Git;HTML;JavaScript;MongoDB;Node.js;React;TypeScript,6.9,aliases;no_skills_section;present;style3
+p15,AWS;Ansible;Docker;Jenkins;Kubernetes;Linux;Terraform,8.7,overlap;style0
+p16,CSS;HTML;JavaScript;Jest;React;Redux;Tailwind CSS;TypeScript;Webpack,7.8,aliases;gap;style1
+p17,CSS;HTML;JavaScript;Jest;React;Redux;Tailwind CSS;TypeScript;Webpack,6.4,present;style2
+p18,Ansible;Bash;Jenkins;Kubernetes;Linux;Prometheus;Terraform,5.5,aliases;overlap;present;style3
+p19,NumPy;PyTorch;Python;Spark;pandas;scikit-learn,4.2,gap;no_skills_section;style0
+p20,HTML;JavaScript;Jest;React;Redux;TypeScript,3.6,aliases;no_skills_section;style1
+p21,Jupyter;NumPy;Python;SQL;Tableau;pandas;scikit-learn,3.0,no_skills_section;overlap;present;style2
+p22,Hibernate;JUnit;Java;Kafka;Maven;Spring Boot,2.4,aliases;gap;no_skills_section;present;style3
+p23,Django;PostgreSQL;Python;REST APIs;Redis;SQL,4.5,style0
+p24,Java;Jenkins;Kafka;Maven;MySQL;Spring Boot,2.9,aliases;overlap;style1
+p25,Jupyter;NumPy;Python;SQL;Spark;Tableau;TensorFlow;pandas;scikit-learn,7.2,gap;present;style2
+p26,Express;HTML;JavaScript;MongoDB;Node.js;React,4.5,aliases;present;style3
+p27,AWS;Ansible;Bash;Kubernetes;Linux;Terraform,2.9,no_skills_section;overlap;style0
+p28,CSS;Express;Git;HTML;JavaScript;MongoDB;Node.js;TypeScript,4.7,aliases;gap;no_skills_section;style1

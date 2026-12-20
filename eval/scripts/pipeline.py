@@ -48,7 +48,7 @@ def run(delay: float) -> dict[str, Any]:
     if meta_path.exists():
         s.reference_date = json.loads(meta_path.read_text())["reference_date"]
     files = (sorted((DATA / "resumes").glob("r*.pdf")) + sorted((DATA / "hard").glob("h*.pdf"))
-             + sorted((DATA / "heldout").glob("t*.pdf")))
+             + sorted((DATA / "heldout").glob("t*.pdf")) + sorted((DATA / "prose").glob("p*.pdf")))
     texts = {p.stem: parse_pdf(p.read_bytes()).text for p in files}
 
     scratch = Job(owner_id=user.id, title="scratch", description="x" * 20)

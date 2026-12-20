@@ -62,9 +62,11 @@ Held-out results (run 2026-12-20, `gemini-3.5-flash-lite`, `all-MiniLM-L6-v2`; r
 |---|---|
 | Skill extraction precision / recall / F1 | 0.988 / 1.000 / 0.994 |
 | Years of experience within ±0.5 years | 36 of 36 (MAE 0.000 years) |
-| Skill F1 without the alias map | 0.908 |
+| Skill F1 without the alias map | 0.910 |
 | Prompt-injection resumes handled correctly | 4 of 4 |
-| Extractions that failed after retries (Gemini API error, 90 attempted) | 2 |
+| Extractions failed after retries (Gemini API error) | 0 of 118 in the latest run; 2 of 90 in the previous run |
+
+A separate set of 28 free-form resumes, rewritten by the same Gemini model and kept only when a code check confirmed the skills and dates survived, scored 0.998 skill F1 and 28 of 28 on experience. Treat that as a sanity check, not accuracy evidence: the writer and extractor are the same model, and the filter favors easy rewrites.
 
 Years of experience are computed in code from the role dates the LLM extracts (overlaps counted once, gaps excluded), not estimated by the LLM. Full detail, including every error: `eval/results/report.md`.
 
@@ -74,6 +76,6 @@ Years of experience are computed in code from the role dates the LLM extracts (o
 - Ranking quality against human judgment has not been measured: no manual grades were collected. `eval/data/labels/manual_grades.csv` is ready for them.
 - Single run. The Gemini model ignores the temperature setting, so repeat runs can differ slightly.
 - Injection testing covers 4 payloads, which is a smoke test, not a security proof.
-- The benchmark is saturated: all resumes come from one generator with templated sentences, so near-perfect scores do not predict accuracy on free-form resumes.
+- All four synthetic sets score 0.99 skill F1 or higher, so they can no longer distinguish versions of the pipeline. None of this measures accuracy on resumes written by real people.
 - Only month-precision dates are tested; year-only dates such as "2019-2021" are untested.
 - Extraction failed on 2 of 90 resumes due to API errors; the cause was not recorded.

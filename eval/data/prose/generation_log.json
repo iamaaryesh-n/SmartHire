@@ -1,0 +1,8 @@
+{
+  "writer": "gemini/gemini-3.5-flash-lite",
+  "attempted": 30,
+  "accepted": 28,
+  "discards": {
+    "leaked": 2
+  }
+}
