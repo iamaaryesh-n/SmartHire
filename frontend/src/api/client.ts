@@ -40,6 +40,7 @@ export interface RankedCandidate {
   years_experience: number;
   explanation: string;
   evidence: Evidence[];
+  summary: string | null;
 }
 
 export interface RankingOut {
@@ -94,5 +95,6 @@ export const api = {
   deleteResume: (jobId: number, id: number) =>
     request<void>(`/jobs/${jobId}/resumes/${id}`, { method: "DELETE" }),
 
-  rank: (jobId: number) => request<RankingOut>(`/jobs/${jobId}/rank`, { method: "POST" }),
+  rank: (jobId: number, summaries = false) =>
+    request<RankingOut>(`/jobs/${jobId}/rank?summaries=${summaries}`, { method: "POST" }),
 };

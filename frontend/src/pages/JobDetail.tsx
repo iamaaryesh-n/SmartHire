@@ -83,6 +83,7 @@ function CandidateRow({ c }: { c: RankedCandidate }) {
       </button>
       {open && (
         <div className="space-y-3 pb-6 pl-14 text-sm">
+          {c.summary && <p className="font-medium">{c.summary}</p>}
           <p>{c.explanation}</p>
           {c.evidence.length > 0 ? (
             <ul className="space-y-2">
@@ -109,6 +110,7 @@ export default function JobDetail() {
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState("");
   const [drag, setDrag] = useState(false);
+  const [summaries, setSummaries] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -159,7 +161,7 @@ export default function JobDetail() {
     setErrors([]);
     setBusy("Ranking. New resumes are read by the LLM once, then cached.");
     try {
-      setResult(await api.rank(id));
+      setResult(await api.rank(id, summaries));
     } catch (err) {
       setErrors([msg(err)]);
     } finally {
@@ -213,10 +215,16 @@ export default function JobDetail() {
         <section>
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-xl font-extrabold tracking-tight">Ranked candidates</h2>
-            <button onClick={() => void rank()} disabled={!!busy || resumes.length === 0}
-              className="rounded-md bg-ink px-4 py-2.5 font-semibold text-paper hover:bg-ink/90 disabled:opacity-50">
-              {result ? "Rank again" : "Rank candidates"}
-            </button>
+            <div className="flex items-center gap-4">
+              <label className="flex items-center gap-2 text-sm text-mute">
+                <input type="checkbox" checked={summaries} onChange={(e) => setSummaries(e.target.checked)} />
+                AI summaries (extra API calls)
+              </label>
+              <button onClick={() => void rank()} disabled={!!busy || resumes.length === 0}
+                className="rounded-md bg-ink px-4 py-2.5 font-semibold text-paper hover:bg-ink/90 disabled:opacity-50">
+                {result ? "Rank again" : "Rank candidates"}
+              </button>
+            </div>
           </div>
 
           {busy && (

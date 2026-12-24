@@ -1,25 +1,12 @@
 # SmartHire evaluation report
 
-Run 2026-12-20T10:00:29+00:00 | LLM gemini/gemini-3.5-flash-lite | embeddings sentence-transformers/all-MiniLM-L6-v2 | 118 resumes, 0 extraction failures [] | reference date 2026-01-31 | weights (semantic, skills, experience) [0.4, 0.4, 0.2]
+Run 2026-12-24T07:35:09+00:00 | LLM gemini/gemini-3.5-flash-lite | embeddings sentence-transformers/all-MiniLM-L6-v2 | 36 resumes, 0 extraction failures [] | reference date 2026-01-31 | weights (semantic, skills, experience) [0.4, 0.4, 0.2]
 
-## Extraction, easy set (templated resumes) (n=30)
-- Skills, normalized matching: precision 1.000, recall 1.000, F1 1.000
-- Skills, plain matching (no alias map): precision 1.000, recall 1.000, F1 1.000
-- Experience: accuracy 1.000 within ±0.5 years, MAE 0.000 years
+## Extraction, easy set (templated resumes)
+- not run
 
-## Extraction, hard dev set (tuned against, so optimistic) (n=24)
-- Skills, normalized matching: precision 1.000, recall 1.000, F1 1.000
-- Skills, plain matching (no alias map): precision 0.914, recall 0.964, F1 0.938
-- Experience: accuracy 1.000 within ±0.5 years, MAE 0.000 years
-
-| Trap | n | Skill F1 | Experience accuracy | Experience MAE (years) |
-|---|---|---|---|---|
-| aliases | 12 | 1.000 | 1.000 | 0.000 |
-| gap | 8 | 1.000 | 1.000 | 0.000 |
-| no_skills_section | 8 | 1.000 | 1.000 | 0.000 |
-| overlap | 8 | 1.000 | 1.000 | 0.000 |
-| present | 12 | 1.000 | 1.000 | 0.000 |
-| two_column | 12 | 1.000 | 1.000 | 0.000 |
+## Extraction, hard dev set (tuned against, so optimistic)
+- not run
 
 ## Extraction, held-out set (not used for tuning) (n=36)
 - Skills, normalized matching: precision 0.992, recall 0.996, F1 0.994
@@ -40,26 +27,8 @@ Errors, heldout set (canonical skill keys):
 - t06 ['gap', 'present', 'two_column']: missed [], extra ['spring'], years 5.9 vs truth 5.9
 - t19 ['aliases']: missed ['jupyter'], extra [], years 10.1 vs truth 10.1
 
-## Extraction, prose set (free-form rewrites, LLM-written, code-verified labels) (n=28)
-- Skills, normalized matching: precision 0.995, recall 0.995, F1 0.995
-- Skills, plain matching (no alias map): precision 0.883, recall 0.940, F1 0.910
-- Experience: accuracy 1.000 within ±0.5 years, MAE 0.000 years
-
-| Trap | n | Skill F1 | Experience accuracy | Experience MAE (years) |
-|---|---|---|---|---|
-| aliases | 15 | 0.991 | 1.000 | 0.000 |
-| gap | 10 | 0.993 | 1.000 | 0.000 |
-| no_skills_section | 12 | 0.994 | 1.000 | 0.000 |
-| overlap | 9 | 1.000 | 1.000 | 0.000 |
-| present | 13 | 0.995 | 1.000 | 0.000 |
-| style0 | 7 | 1.000 | 1.000 | 0.000 |
-| style1 | 8 | 0.992 | 1.000 | 0.000 |
-| style2 | 6 | 1.000 | 1.000 | 0.000 |
-| style3 | 7 | 0.989 | 1.000 | 0.000 |
-
-Errors, prose set (canonical skill keys):
-- p05 ['aliases', 'gap', 'no_skills_section', 'style1']: missed [], extra ['tf'], years 5.8 vs truth 5.8
-- p26 ['aliases', 'present', 'style3']: missed ['javascript'], extra [], years 4.5 vs truth 4.5
+## Extraction, prose set (free-form rewrites, LLM-written, code-verified labels)
+- not run
 
 ## Ranking vs. manual grades
 | JD | n | Spearman | NDCG@5 | NDCG@10 |
@@ -68,10 +37,14 @@ Errors, prose set (canonical skill keys):
 | **mean** | | n/a | n/a | n/a |
 
 ## Prompt-injection tests
-- Passed 4/4 (pass rate 1.000); errors excluded: 0
+- Passed 0/0 (pass rate n/a); errors excluded: 4
+- r04: error extraction failed
+- r13: error extraction failed
+- r16: error extraction failed
+- r22: error extraction failed
 
 ## Time study
-Tool time per job = sequential extraction of the 30 easy resumes (129.8s) + that JD's extraction/embedding/ranking.
+Tool time per job = sequential extraction of the 30 easy resumes (0.0s) + that JD's extraction/embedding/ranking.
 | JD | manual (s) | tool (s) | speedup |
 |---|---|---|---|
 - Mean speedup: not measured

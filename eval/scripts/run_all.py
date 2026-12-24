@@ -36,7 +36,7 @@ def main() -> None:
     else:
         import pipeline
 
-        results = pipeline.run(args.delay, not args.no_rank, tuple(args.sets.split(",")))
+        results = pipeline.run(args.delay, True, tuple(args.sets.split(",")))
         stamp = results["meta"]["timestamp"].replace(":", "").replace("-", "")[:15]
         (RESULTS / f"run_{stamp}.json").write_text(json.dumps(results, indent=2))
 
