@@ -15,7 +15,7 @@ jobs:
         with: { python-version: "3.11", cache: pip, cache-dependency-path: backend/requirements.txt }
       - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt -r requirements-dev.txt
       - run: python -m pytest
-      - run: python -m pip_audit -r requirements.txt
+      - run: python -m pip_audit -r requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9  # pillow ImageMath INT32_MIN divide: no fix yet; we never import Pillow when parsing PDFs (see tests/test_pillow_unused.py). Remove once a fixed release exists.
   frontend:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }

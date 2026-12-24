@@ -1,4 +1,17 @@
-from pydantic import BaseModel, Field, field_validator
+import re
+
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from app.services.skills import canonical
+
+_SPLIT = re.compile(r"\s*(?:/|\||\bor\b)\s*", re.I)
+_GENERIC = {"datastructures", "algorithms", "objectorientedprogramming", "oop", "systemdesign",
+            "distributedsystems", "designpatterns", "problemsolving", "communication", "teamwork",
+            "datastructuresandalgorithms"}
+
+
+def _not_generic(s: str) -> bool:
+    return re.sub(r"[^a-z]", "", s.lower()) not in _GENERIC
 
 
 def _norm(items: list[str], lower: bool, limit: int) -> list[str]:
@@ -73,7 +86,8 @@ class SkillGroup(BaseModel):
     @field_validator("any_of")
     @classmethod
     def _alts(cls, v: list[str]) -> list[str]:
-        return _norm(v, True, 15)
+        parts = [p for item in v for p in _SPLIT.split(item) if p.strip()]
+        return _norm(parts, True, 15)
 
 
 class JobExtraction(BaseModel):
@@ -106,3 +120,11 @@ class JobExtraction(BaseModel):
     @classmethod
     def _groups(cls, v: list[SkillGroup]) -> list[SkillGroup]:
         return [g for g in v[:10] if g.any_of]
+
+    @model_validator(mode="after")
+    def _clean(self) -> "JobExtraction":
+        grouped = {canonical(a) for g in self.required_groups for a in g.any_of}
+        self.required_skills = [s for s in self.required_skills
+                                if canonical(s) not in grouped and _not_generic(s)]
+        self.preferred_skills = [s for s in self.preferred_skills if _not_generic(s)]
+        return self

@@ -3,7 +3,7 @@ import pytest
 from app.schemas.extraction import JobExtraction, SkillGroup
 from app.schemas.ranking import Breakdown, RankedCandidate
 from app.services.ranking import _requirements, job_profile, skill_key
-from app.services.skills import canonical
+from app.services.skills import canonical, expand_with_parents
 from app.services.summary import facts_for, numbers_ok
 
 
@@ -43,3 +43,30 @@ def test_digits_inside_skill_names_are_allowed() -> None:
     _, allowed = facts_for(c, _jx())
     assert numbers_ok("Missing OAuth 2.0 and has 3 years.", allowed)
     assert not numbers_ok("Has 12 years.", allowed)
+
+
+def test_slash_joined_alternatives_are_split_and_deduped() -> None:
+    jx = _jx(required_skills=["Java", "Python", "SQL"],
+             required_groups=[SkillGroup(any_of=["Java / Spring Boot", "Python / Django / FastAPI", "Go"])])
+    assert jx.required_groups[0].any_of == ["java", "spring boot", "python", "django", "fastapi", "go"]
+    assert jx.required_skills == ["sql"]
+
+
+def test_generic_concepts_dropped() -> None:
+    jx = _jx(required_skills=["Data Structures", "Algorithms", "Object-Oriented Programming", "Git"],
+             preferred_skills=["System Design", "Redis"])
+    assert jx.required_skills == ["git"] and jx.preferred_skills == ["redis"]
+
+
+def test_microservices_and_nosql_aliases() -> None:
+    assert canonical("Microservices Architecture") == canonical("microservices")
+    assert canonical("NoSQL databases") == canonical("NoSQL")
+
+
+def test_child_technology_satisfies_parent_category() -> None:
+    have = expand_with_parents({skill_key("PostgreSQL"), skill_key("AWS")})
+    assert {skill_key("SQL"), skill_key("Cloud")} <= have
+    assert skill_key("NoSQL") not in have
+    jx = _jx(required_skills=["sql"], required_groups=[SkillGroup(any_of=["cloud", "aws", "azure"])])
+    cov, _, missing, _ = _requirements(jx, have)
+    assert cov == 1.0 and missing == []

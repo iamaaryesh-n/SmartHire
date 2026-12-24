@@ -29,6 +29,9 @@ ALIASES: dict[str, list[str]] = {
     "pytorch": ["torch"],
     "spark": ["apache spark"],
     "git": ["version control", "version control systems"],
+    "microservices": ["microservice", "microservices architecture"],
+    "nosql": ["nosql databases", "nosql database"],
+    "cloud": ["cloud platform", "cloud platforms", "cloud computing"],
 }
 
 
@@ -73,3 +76,19 @@ def is_protected(word: str) -> bool:
     """Words that look like skills or role vocabulary and must not be treated as a name."""
     k = plain_key(word)
     return k in _CANON or k in _COMMON
+
+
+# A candidate who lists the child satisfies a requirement for the parent (PostgreSQL satisfies SQL).
+PARENTS: dict[str, list[str]] = {
+    "postgresql": ["sql"], "mysql": ["sql"], "sqlite": ["sql"], "mariadb": ["sql"], "sql server": ["sql"],
+    "mongodb": ["nosql"], "cassandra": ["nosql"], "dynamodb": ["nosql"], "couchdb": ["nosql"],
+    "aws": ["cloud"], "azure": ["cloud"], "gcp": ["cloud"],
+}
+_PARENT_KEYS = {canonical(c): {canonical(p) for p in ps} for c, ps in PARENTS.items()}
+
+
+def expand_with_parents(keys: set[str]) -> set[str]:
+    out = set(keys)
+    for k in keys:
+        out |= _PARENT_KEYS.get(k, set())
+    return out

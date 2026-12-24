@@ -13,7 +13,7 @@ from app.services.embeddings import Embedder
 from app.services.extraction import ExtractionFailed, extract_job, extract_resume
 from app.services.llm import LLMProvider
 from app.services.skills import canonical as skill_key
-from app.services.skills import surface_forms
+from app.services.skills import expand_with_parents, surface_forms
 
 
 def experience_fit(years: float, min_years: float) -> float:
@@ -120,7 +120,7 @@ def _requirements(jx: JobExtraction, have: set[str]) -> tuple[float, list[str], 
             matched.append(" / ".join(hit[:3]))
             flat += hit[:3]
         else:
-            missing.append("one of: " + ", ".join(alts[:4]) + ("…" if len(alts) > 4 else ""))
+            missing.append("one of: " + ", ".join(alts[:6]) + ("…" if len(alts) > 6 else ""))
     total = len(matched) + len(missing)
     return (len(matched) / total if total else 1.0), matched, missing, flat
 
@@ -139,7 +139,7 @@ def score_candidates(
     wsum = s.weight_semantic + s.weight_skills + s.weight_experience
     out: list[RankedCandidate] = []
     for pos, (r, rx) in enumerate(ready):
-        have = {k for k in map(skill_key, rx.skills) if k}
+        have = expand_with_parents({k for k in map(skill_key, rx.skills) if k})
         req_cov, req_m, req_x, req_flat = _requirements(jx, have)
         pref_cov, pref_m, _ = _coverage(jx.preferred_skills, have)
         skill = req_cov if not jx.preferred_skills else 0.8 * req_cov + 0.2 * pref_cov

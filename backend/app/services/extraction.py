@@ -37,7 +37,20 @@ RESUME_SYSTEM = (
 
 JOB_SYSTEM = (
     "You extract structured data from a job description enclosed in <job_description> tags. "
-    + _RULES + " required_skills are explicitly required; preferred_skills are nice-to-have."
+    + _RULES + " "
+    "required_skills: named technologies, languages, tools, protocols and architectures the posting requires "
+    "individually (for example REST APIs, microservices, JWT, Git). "
+    "required_groups: whenever the posting offers alternatives (words like 'or', '/', 'at least one of'), "
+    "put ALL of those alternatives into ONE group, because a candidate needs only one of them. When it says "
+    "'X such as A, B or C', the requirement is the category X, so put X's common short name (for example sql, "
+    "nosql, cloud) into the group together with A, B and C. Write every alternative as its own separate item; "
+    "never join alternatives with '/' inside one item. Put each requirement in exactly one place and write "
+    "each skill once in its common short name (Git, not 'version control systems'). Do not list generic "
+    "practices or knowledge areas (data structures, algorithms, object-oriented programming, system design, "
+    "communication) or degrees as skills. Example: 'Strong in React or Vue; experience with a cloud platform "
+    "such as AWS, Azure or GCP; knowledge of SQL and REST APIs' gives required_groups [[react, vue], "
+    "[cloud, aws, azure, gcp]] and required_skills [sql, rest apis]. "
+    "preferred_skills are nice-to-have technologies."
 )
 
 
