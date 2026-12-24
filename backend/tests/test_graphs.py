@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -41,7 +43,8 @@ def test_retry_prompt_does_not_echo_model_output() -> None:
 
 
 def test_fallback_runner_matches_langgraph(monkeypatch: pytest.MonkeyPatch) -> None:
-    pytest.importorskip("langgraph")
+    if lg.StateGraph is None:
+        pytest.skip("langgraph is not importable in this environment")
     outs = []
     for flag in (True, False):
         monkeypatch.setattr(lg, "HAS_LANGGRAPH", flag)
@@ -78,3 +81,17 @@ def test_summaries_are_grounded_and_optional(client: TestClient) -> None:
     assert a["summary"] == good.summary and b["summary"] is None
     assert llm.calls == 5
     assert "Jane Doe" not in llm.last_input and "John Roe" not in llm.last_input
+
+
+def test_langgraph_is_active_when_required() -> None:
+    if os.environ.get("REQUIRE_LANGGRAPH") == "1":
+        assert lg.HAS_LANGGRAPH, "the sequential fallback is in use; LangGraph failed to import"
+
+
+def test_json_stub_minimum_api() -> None:
+    m = lg.make_json_stub()
+    assert m.dumps({"a": 1}) == b'{"a": 1}'
+    assert m.loads(b'{"a": 1}') == {"a": 1}
+    assert m.OPT_NON_STR_KEYS == 0
+    with pytest.raises(AttributeError):
+        m.nothing

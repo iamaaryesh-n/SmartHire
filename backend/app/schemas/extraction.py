@@ -67,12 +67,25 @@ class ResumeExtraction(BaseModel):
         return v[:30]
 
 
+class SkillGroup(BaseModel):
+    any_of: list[str] = Field(description="Alternatives; the candidate needs at least one of them")
+
+    @field_validator("any_of")
+    @classmethod
+    def _alts(cls, v: list[str]) -> list[str]:
+        return _norm(v, True, 15)
+
+
 class JobExtraction(BaseModel):
     required_skills: list[str] = Field(description="Skills the posting explicitly requires")
     preferred_skills: list[str] = Field(description="Nice-to-have skills")
     min_years_experience: float = Field(description="Minimum years required, 0 if unstated")
     education: list[str] = Field(description="Required degrees")
     titles: list[str] = Field(description="The job title and close variants")
+    required_groups: list[SkillGroup] = Field(
+        default_factory=list,
+        description="Requirements the posting satisfies with any one of several alternatives",
+    )
 
     @field_validator("required_skills", "preferred_skills")
     @classmethod
@@ -88,3 +101,8 @@ class JobExtraction(BaseModel):
     @classmethod
     def _yrs(cls, v: float) -> float:
         return _years(v)
+
+    @field_validator("required_groups")
+    @classmethod
+    def _groups(cls, v: list[SkillGroup]) -> list[SkillGroup]:
+        return [g for g in v[:10] if g.any_of]

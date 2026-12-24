@@ -31,8 +31,9 @@ def resume_profile(x: ResumeExtraction) -> str:
 
 
 def job_profile(x: JobExtraction) -> str:
+    alts = [a for g in x.required_groups for a in g.any_of]
     return (f"Titles: {', '.join(x.titles)}. "
-            f"Skills: {', '.join(x.required_skills + x.preferred_skills)}. "
+            f"Skills: {', '.join(x.required_skills + alts + x.preferred_skills)}. "
             f"Education: {', '.join(x.education)}.")
 
 
@@ -96,6 +97,34 @@ def _resume_vectors(
     return np.ascontiguousarray(stacked, dtype=np.float32)
 
 
+def _requirements(jx: JobExtraction, have: set[str]) -> tuple[float, list[str], list[str], list[str]]:
+    """One entry per requirement: a single skill, or one group satisfied by any alternative."""
+    matched: list[str] = []
+    missing: list[str] = []
+    flat: list[str] = []
+    seen: set[str] = set()
+    for s in jx.required_skills:
+        k = skill_key(s)
+        if not k or k in seen:
+            continue
+        seen.add(k)
+        if k in have:
+            matched.append(s)
+            flat.append(s)
+        else:
+            missing.append(s)
+    for g in jx.required_groups:
+        alts = list(dict.fromkeys(g.any_of))
+        hit = [a for a in alts if skill_key(a) in have]
+        if hit:
+            matched.append(" / ".join(hit[:3]))
+            flat += hit[:3]
+        else:
+            missing.append("one of: " + ", ".join(alts[:4]) + ("…" if len(alts) > 4 else ""))
+    total = len(matched) + len(missing)
+    return (len(matched) / total if total else 1.0), matched, missing, flat
+
+
 def score_candidates(
     db: Session, embedder: Embedder, jx: JobExtraction, ready: list[tuple[Resume, ResumeExtraction]]
 ) -> list[RankedCandidate]:
@@ -111,7 +140,7 @@ def score_candidates(
     out: list[RankedCandidate] = []
     for pos, (r, rx) in enumerate(ready):
         have = {k for k in map(skill_key, rx.skills) if k}
-        req_cov, req_m, req_x = _coverage(jx.required_skills, have)
+        req_cov, req_m, req_x, req_flat = _requirements(jx, have)
         pref_cov, pref_m, _ = _coverage(jx.preferred_skills, have)
         skill = req_cov if not jx.preferred_skills else 0.8 * req_cov + 0.2 * pref_cov
         sim = max(0.0, min(1.0, sim_by_pos[pos]))
@@ -124,9 +153,9 @@ def score_candidates(
                                 experience=round(exp, 3)),
             matched_required=req_m, missing_required=req_x, matched_preferred=pref_m,
             years_experience=rx.years_experience,
-            explanation=_explain(len(jx.required_skills), req_m, req_x, pref_m,
+            explanation=_explain(len(req_m) + len(req_x), req_m, req_x, pref_m,
                                  rx.years_experience, jx.min_years_experience),
-            evidence=evidence_snippets(r.text, req_m + pref_m),
+            evidence=evidence_snippets(r.text, req_flat + pref_m),
         ))
     out.sort(key=lambda c: (-c.score, c.resume_id))
     for i, c in enumerate(out, 1):

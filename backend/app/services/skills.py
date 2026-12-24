@@ -28,6 +28,7 @@ ALIASES: dict[str, list[str]] = {
     "jupyter": ["jupyter notebook", "jupyter notebooks"],
     "pytorch": ["torch"],
     "spark": ["apache spark"],
+    "git": ["version control", "version control systems"],
 }
 
 
