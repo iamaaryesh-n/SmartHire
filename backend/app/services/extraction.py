@@ -1,7 +1,7 @@
 import logging
 import time
 from datetime import date
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -107,23 +107,34 @@ def extract_from_text(llm: LLMProvider, text: str, retry: bool = False) -> Resum
     return result
 
 
+EXTRACTION_VERSION = 1  # bump whenever a prompt or an extraction schema changes
+
+
+def _cached(data: dict[str, Any] | None) -> dict[str, Any] | None:
+    if data is None or data.get("_v") != EXTRACTION_VERSION:
+        return None
+    return {k: v for k, v in data.items() if k != "_v"}
+
+
 def extract_resume(db: Session, llm: LLMProvider, resume: Resume) -> ResumeExtraction:
-    if resume.extraction is not None:
-        return ResumeExtraction.model_validate(resume.extraction)
+    cached = _cached(resume.extraction)
+    if cached is not None:
+        return ResumeExtraction.model_validate(cached)
     from app.services.resume_graph import run_resume_graph  # local import avoids a cycle
 
     text = redact(resume.text) if get_settings().redact_pii else resume.text
     result = run_resume_graph(llm, text)
-    resume.extraction = result.model_dump()
+    resume.extraction = {**result.model_dump(), "_v": EXTRACTION_VERSION}
     db.commit()
     return result
 
 
 def extract_job(db: Session, llm: LLMProvider, job: Job) -> JobExtraction:
-    if job.extraction is not None:
-        return JobExtraction.model_validate(job.extraction)
+    cached = _cached(job.extraction)
+    if cached is not None:
+        return JobExtraction.model_validate(cached)
     text = f"Title: {job.title}\n\n{job.description}"
     result = _call(llm, JobExtraction, JOB_SYSTEM, "job_description", text)
-    job.extraction = result.model_dump()
+    job.extraction = {**result.model_dump(), "_v": EXTRACTION_VERSION}
     db.commit()
     return result

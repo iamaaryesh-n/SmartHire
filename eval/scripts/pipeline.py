@@ -16,7 +16,7 @@ from app.core.config import get_settings  # noqa: E402
 from app.core.database import Base  # noqa: E402
 from app.models import Job, Resume, User  # noqa: E402
 from app.services.embeddings import get_embedder  # noqa: E402
-from app.services.extraction import ExtractionFailed, extract_resume  # noqa: E402
+from app.services.extraction import EXTRACTION_VERSION, ExtractionFailed, extract_resume  # noqa: E402
 from app.services.llm import get_provider  # noqa: E402
 from app.services.workflows import rank_job  # noqa: E402
 from app.utils.pdf import parse_pdf  # noqa: E402
@@ -94,7 +94,8 @@ def run(delay: float, rank: bool = True, sets: tuple[str, ...] = ("easy", "hard"
         db.commit()
         for rid, x in extractions.items():
             db.add(Resume(owner_id=user.id, job_id=job.id, display_name=rid,
-                          stored_name=f"{jd_id}-{rid}.pdf", page_count=1, text=texts[rid], extraction=x))
+                          stored_name=f"{jd_id}-{rid}.pdf", page_count=1, text=texts[rid],
+                          extraction={**x, "_v": EXTRACTION_VERSION}))
         db.commit()
         t0 = time.perf_counter()
         out = rank_job(db, llm, embedder, job)  # includes JD extraction, embedding, FAISS, scoring

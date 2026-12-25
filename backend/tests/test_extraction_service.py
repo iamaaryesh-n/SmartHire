@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.models import Job, Resume, User
 from app.schemas.extraction import ResumeExtraction
-from app.services.extraction import ExtractionFailed, extract_resume, wrap_untrusted
+from app.services.extraction import EXTRACTION_VERSION, ExtractionFailed, extract_resume, wrap_untrusted
 from app.services.llm import LLMError
 from tests.fakes import FakeLLM
 
@@ -63,3 +63,12 @@ def test_result_cached_in_db(db_session: Session) -> None:
     extract_resume(db_session, llm, r)
     extract_resume(db_session, llm, r)
     assert llm.calls == 1 and r.extraction is not None
+
+
+def test_stale_version_is_reextracted(db_session: Session) -> None:
+    r = _resume(db_session)
+    r.extraction = GOOD.model_dump()  # stored without a version tag
+    db_session.commit()
+    fake = FakeLLM([GOOD])
+    extract_resume(db_session, fake, r)
+    assert fake.calls == 1 and r.extraction["_v"] == EXTRACTION_VERSION
