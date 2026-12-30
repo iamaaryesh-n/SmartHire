@@ -14,13 +14,14 @@ DATA, RESULTS = HERE.parent / "data", HERE.parent / "results"
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--delay", type=float, default=4.0, help="seconds between LLM calls (rate limits)")
-    ap.add_argument("--skip-run", action="store_true", help="recompute metrics from the latest saved run")
+    ap.add_argument("--skip-run", action="store_true", help="recompute metrics from a saved run, no API calls")
+    ap.add_argument("--run", default="", help="with --skip-run: saved run file name (default: latest)")
     ap.add_argument("--sets", default="easy,hard,heldout,prose", help="comma-separated subset to run")
     args = ap.parse_args()
     if Path.cwd().name != "backend":
         sys.exit("Run this from the backend folder: python ..\\eval\\scripts\\run_all.py")
 
-    try:  # fail fast, before spending LLM calls
+    try:
         labels = metrics.load_labels(DATA / "labels")
     except metrics.LabelError as e:
         sys.exit(f"Labels not ready: {e}")
@@ -29,10 +30,11 @@ def main() -> None:
 
     if args.skip_run:
         runs = sorted(RESULTS.glob("run_*.json"))
-        if not runs:
-            sys.exit("No saved run found; run without --skip-run first.")
-        results = json.loads(runs[-1].read_text())
-        print("Using", runs[-1].name)
+        pick = [r for r in runs if r.name == args.run] if args.run else runs[-1:]
+        if not pick:
+            sys.exit("No matching saved run. Available: " + ", ".join(r.name for r in runs))
+        results = json.loads(pick[0].read_text())
+        print("Using", pick[0].name)
     else:
         import pipeline
 
@@ -44,9 +46,11 @@ def main() -> None:
         out = metrics.compute_all(results, labels, manifest)
     except metrics.LabelError as e:
         sys.exit(f"Labels not ready: {e}")
+    stamp = results["meta"]["timestamp"].replace(":", "").replace("-", "")[:15]
     (RESULTS / "metrics.json").write_text(json.dumps(out, indent=2))
     report = metrics.render_report(out)
     (RESULTS / "report.md").write_text(report, encoding="utf-8")
+    (RESULTS / f"report_{stamp}.md").write_text(report, encoding="utf-8")
     print(report)
 
 
