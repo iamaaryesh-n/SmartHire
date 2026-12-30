@@ -1,33 +1,55 @@
 # SmartHire
 
-Resume screening and ranking. A recruiter pastes a job description, uploads PDF resumes, and gets a ranked list
-with a per-candidate explanation and evidence lines from the resume.
+Resume screening and ranking for recruiters. Paste a job description, upload PDF resumes, and get a ranked list with a per-candidate explanation, evidence lines from the resume, optional AI summaries, and a CSV export.
+
+![Login](docs/login.png)
+![Ranked results](docs/results.png)
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  UI[React + Vite UI] -->|JWT, REST| API[FastAPI]
-  API --> PDF[PDF validation + pdfplumber]
-  API --> LLM[LLM provider interface<br/>Gemini via LangChain, Groq swappable]
-  API --> EMB[all-MiniLM-L6-v2 embeddings]
-  EMB --> FAISS[FAISS index, built per job]
-  API --> DB[(SQLite / PostgreSQL<br/>SQLAlchemy + Alembic)]
-  LLM -->|schema-validated JSON| API
+  UI["React UI"] -->|"JWT, REST"| API["FastAPI"]
+  API --> VAL["PDF validation + pdfplumber"]
+  API --> RED["PII redaction"]
+  RED --> RG["LangGraph resume graph"]
+  RG --> LLM["LangChain provider interface (Gemini, Groq)"]
+  API --> JG["LangGraph ranking graph"]
+  JG --> EMB["MiniLM embeddings + exact vector search"]
+  API --> DB[("SQLite / PostgreSQL")]
 ```
 
-1. **Extraction:** the LLM turns each resume and the JD into validated JSON (skills, years of experience, education, titles). Results are cached in the DB.
-2. **Hybrid score (0-100):** weighted sum of embedding similarity (0.4), skill overlap with required and preferred skills (0.4), and experience fit (0.2).
-3. **Explanation:** built deterministically from the extraction (matched and missing skills, years), plus the resume line that mentions each matched skill. No second LLM call, so nothing can be invented.
+**Resume graph (LangGraph):** extract, then verify that every extracted skill appears in the resume text, then retry once if any do not, then finalize (skills still unsupported are dropped).
 
-## Security
+```mermaid
+flowchart LR
+  A[extract] --> B[verify]
+  B -->|"unsupported skills, first attempt"| A
+  B -->|otherwise| C[finalize]
+```
 
-- Argon2 password hashing, 30-minute JWTs, login timing equalized for unknown emails.
-- Every query is scoped by owner; cross-user access returns 404. Covered by tests.
-- Uploads: PDF magic bytes, size and page limits, random stored filenames. "Delete my data" removes the account, rows and files.
-- Prompt injection: fixed system prompt, untrusted text escaped and delimited, schema-validated output, no LLM tools.
-- Rate limits per IP (auth) and per user (uploads, LLM calls), strict CORS, security headers, request size cap, secrets only in env vars, no resume text in logs.
-- CI runs `pip-audit` and `npm audit`.
+**Ranking graph (LangGraph):** extract the job, extract the resumes, score, optionally write summaries. Generated diagrams of both graphs: [docs/graphs.md](docs/graphs.md).
+
+**LangChain** provides the model interface: a prompt template piped into `with_structured_output(schema)`, behind a small provider interface (Gemini; a Groq adapter exists but was not evaluated). Tracing is disabled so resume text is never sent to a tracing service.
+
+**Scoring (0-100):** 0.4 profile similarity (embedding of titles, skills and degrees, without institution names) + 0.4 requirement coverage + 0.2 experience fit. Requirement coverage counts alternatives ("Java / Python / Go") as one requirement, treats PostgreSQL as satisfying SQL and AWS as satisfying cloud, and normalizes aliases (JS = JavaScript). Years of experience are computed in code from the role dates the LLM extracts (overlaps counted once, gaps excluded). **The weights are my choice and have not been tuned or validated.**
+
+## Features
+
+- Schema-validated LLM extraction of resumes and job descriptions, cached and versioned
+- Evidence lines per matched skill, a deterministic explanation, optional grounded LLM summaries (numbers in a summary are checked against the data)
+- Select candidates and export a CSV that opens in Excel (formula-injection protected)
+- Delete-my-data endpoint, per-user data isolation
+
+## Security and privacy
+
+- Argon2 password hashing, short-lived JWTs, login timing equalized for unknown emails
+- Every query is scoped to the owner; cross-user access returns 404 (tested)
+- Uploads: PDF magic bytes, size and page limits, random stored file names
+- Prompt injection: fixed system prompts, untrusted text escaped and delimited, schema-validated output, no LLM tools, retry prompts never repeat model output
+- Rate limits, strict CORS, security headers, secrets only in environment variables, resume text never logged
+- Emails, phone numbers, profile URLs and the candidate's name are replaced with placeholders before text reaches the LLM (a name heuristic, not guaranteed to catch every name)
+- `pip-audit` and `npm audit` run in CI. One documented exception: Pillow advisory GHSA-rr9w-vmjp-9cg9 has no fixed release; SmartHire never imports Pillow while parsing PDFs, which a test enforces (`backend/tests/test_pillow_unused.py`). Remove the exception once a fix ships.
 
 ## Run locally (Windows)
 
@@ -45,37 +67,33 @@ python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
 ```
 In a second terminal: `cd frontend && npm install && npm run dev`, then open http://localhost:5173.
-Tests: `python -m pytest` from `backend`. Docker: `docker compose up --build` (CI builds both images).
+Tests: `python -m pytest` from `backend` (99 tests). Docker: `docker compose up --build`, then open http://localhost:8080 (verified on Windows with Docker Desktop; CI also builds both images).
 
 ## Evaluation
 
 Re-runnable from `backend`:
 ```
-python ..\eval\scripts\generate_data.py          # 30 easy templated resumes (development set)
-python ..\eval\scripts\generate_hard.py          # 24 hard resumes (development set)
-python ..\eval\scripts\generate_hard.py --split heldout   # 36 hard resumes, different seed, never tuned against
-python ..\eval\scripts\run_all.py                # live LLM + embeddings, writes eval/results/report.md
+python ..\eval\scripts\generate_data.py                    # 30 easy templated resumes
+python ..\eval\scripts\generate_hard.py --split heldout    # 36 hard resumes, never tuned against
+python ..\eval\scripts\run_all.py                          # live LLM + embeddings; writes eval/results/report_<run>.md
+python ..\eval\scripts\run_all.py --skip-run --run <saved run file>    # recompute a report without API calls
 ```
-Held-out results (run 2026-12-20, `gemini-3.5-flash-lite`, `all-MiniLM-L6-v2`; resumes mix two-column layouts, skill aliases, overlapping roles, employment gaps, current roles and missing skills sections):
+Results (2026-12-30, `gemini-3.5-flash-lite`, `all-MiniLM-L6-v2`), full reports in `eval/results/report_20261230T101224.md` (held-out) and `report_20261230T102515.md` (easy set):
 
-| Metric (36 held-out synthetic resumes) | Result |
+| Metric | Result |
 |---|---|
-| Skill extraction precision / recall / F1 | 0.992 / 0.996 / 0.994 |
-| Years of experience within ±0.5 years | 36 of 36 (MAE 0.000 years) |
-| Skill F1 without the alias map | 0.910 |
-| Prompt-injection resumes handled correctly | 4 of 4 |
-| Extractions that failed on the first attempt (all succeeded on automatic retry) | 2 of 118 |
+| Held-out set (36 synthetic resumes: two-column layouts, skill aliases, overlapping roles, employment gaps, current roles, missing skills sections): skill precision / recall / F1 | 0.992 / 1.000 / 0.996 |
+| Held-out: years of experience within ±0.5 years | 36 of 36 (MAE 0.000 years) |
+| Held-out: skill F1 without the alias map | 0.912 |
+| Prompt-injection test resumes handled correctly (easy-set run) | 4 of 4 |
+| Extraction failures after retries (held-out and easy runs) | 0 of 66 |
 
-A separate set of 28 free-form resumes, rewritten by the same Gemini model and kept only when a code check confirmed the skills and dates survived, scored 0.998 skill F1 and 28 of 28 on experience. Treat that as a sanity check, not accuracy evidence: the writer and extractor are the same model, and the filter favors easy rewrites.
+Name-swap check (2026-12-20, 15 held-out resumes, name and contact details changed across four name groups): the redacted text was identical for 15 of 15. Without redaction, extracted skills or years differed for 0 of 15 swapped pairs and 0 of 15 repeat-extraction controls. The sample is 15 resumes.
 
-Years of experience are computed in code from the role dates the LLM extracts (overlaps counted once, gaps excluded), not estimated by the LLM. Full detail, including every error: `eval/results/report.md`.
+## Limitations
 
-### Limitations
-
-- The resumes are synthetic and templated, so these scores are an easy-case upper bound, not a real-world accuracy figure.
-- Ranking quality against human judgment has not been measured: no manual grades were collected. `eval/data/labels/manual_grades.csv` is ready for them.
-- Single run. The Gemini model ignores the temperature setting, so repeat runs can differ slightly.
-- Injection testing covers 4 payloads, which is a smoke test, not a security proof.
-- All four synthetic sets score 0.99 skill F1 or higher, so they can no longer distinguish versions of the pipeline. None of this measures accuracy on resumes written by real people.
-- Only month-precision dates are tested; year-only dates such as "2019-2021" are untested.
-- Extraction failed on 2 of 90 resumes due to API errors; the cause was not recorded.
+- All evaluation data is synthetic and generated from templates, so the scores show the pipeline works as designed, not accuracy on real resumes.
+- Ranking quality has not been validated against human judgments, and the score weights are untuned.
+- Job-description extraction has not been evaluated separately, and skill matching relies on a hand-written alias map, so unseen synonyms are compared as plain text.
+- Scanned (image-only) PDFs are not supported; there is no OCR.
+- SmartHire is decision support: a human makes every hiring decision, and real candidate data should not go through a free API key.
