@@ -9,6 +9,7 @@ jobs:
     env:
       JWT_SECRET: ci-only-secret-0123456789-abcdefghijklmnop
       REQUIRE_LANGGRAPH: "1"
+      REQUIRE_FAISS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

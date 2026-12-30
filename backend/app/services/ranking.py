@@ -1,8 +1,15 @@
+import logging
 import re
 
-import faiss
 import numpy as np
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
+try:
+    import faiss
+except ImportError as e:  # e.g. a compiled library blocked by an Application Control policy
+    logger.warning("faiss unavailable, using exact numpy search: %s", e)
+    faiss = None  # type: ignore[assignment]
 
 from app.core.config import get_settings
 from app.models import Job, Resume
@@ -12,6 +19,7 @@ from app.schemas.ranking import Breakdown, Evidence, FailedResume, RankedCandida
 from app.services.embeddings import Embedder
 from app.services.extraction import ExtractionFailed, extract_job, extract_resume
 from app.services.llm import LLMProvider
+from app.services.redact import contact_info
 from app.services.skills import canonical as skill_key
 from app.services.skills import expand_with_parents, surface_forms
 
@@ -125,20 +133,29 @@ def _requirements(jx: JobExtraction, have: set[str]) -> tuple[float, list[str], 
     return (len(matched) / total if total else 1.0), matched, missing, flat
 
 
+def _similarities(vecs: np.ndarray, query: np.ndarray, dim: int) -> dict[int, float]:
+    """Exact inner-product search: FAISS when available, the identical NumPy computation otherwise."""
+    if faiss is not None:
+        index = faiss.IndexFlatIP(dim)
+        index.add(vecs)
+        sims, ids = index.search(query, len(vecs))
+        return {int(i): float(s) for s, i in zip(sims[0], ids[0])}
+    return {i: float(s) for i, s in enumerate(vecs @ query[0])}
+
+
 def score_candidates(
     db: Session, embedder: Embedder, jx: JobExtraction, ready: list[tuple[Resume, ResumeExtraction]]
 ) -> list[RankedCandidate]:
     if not ready:
         return []
-    index = faiss.IndexFlatIP(embedder.dim)
-    index.add(_resume_vectors(db, embedder, ready))
-    sims, ids = index.search(embedder.embed([job_profile(jx)]), len(ready))
-    sim_by_pos = {int(i): float(sc) for sc, i in zip(sims[0], ids[0])}
+    sim_by_pos = _similarities(_resume_vectors(db, embedder, ready),
+                               embedder.embed([job_profile(jx)]), embedder.dim)
 
     s = get_settings()
     wsum = s.weight_semantic + s.weight_skills + s.weight_experience
     out: list[RankedCandidate] = []
     for pos, (r, rx) in enumerate(ready):
+        name, email, phone = contact_info(r.text)
         have = expand_with_parents({k for k in map(skill_key, rx.skills) if k})
         req_cov, req_m, req_x, req_flat = _requirements(jx, have)
         pref_cov, pref_m, _ = _coverage(jx.preferred_skills, have)
@@ -156,6 +173,7 @@ def score_candidates(
             explanation=_explain(len(req_m) + len(req_x), req_m, req_x, pref_m,
                                  rx.years_experience, jx.min_years_experience),
             evidence=evidence_snippets(r.text, req_flat + pref_m),
+            candidate_name=name, email=email, phone=phone,
         ))
     out.sort(key=lambda c: (-c.score, c.resume_id))
     for i, c in enumerate(out, 1):

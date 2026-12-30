@@ -53,3 +53,11 @@ def redact(text: str) -> str:
             if len(t) >= 3 and not is_protected(t):
                 out = re.sub(_word(t), "[CANDIDATE]", out, flags=re.I)
     return out
+
+
+def contact_info(text: str) -> tuple[str | None, str | None, str | None]:
+    """(name, email, phone) guessed from stored resume text. Heuristic; shown only to the owner."""
+    name = " ".join(find_name(text)) or None
+    email = EMAIL.search(text)
+    phone = next((m.group(0).strip() for m in PHONE.finditer(text) if _phone(m) == "[PHONE]"), None)
+    return name, (email.group(0) if email else None), phone

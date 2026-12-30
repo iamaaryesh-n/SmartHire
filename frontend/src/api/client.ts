@@ -41,6 +41,9 @@ export interface RankedCandidate {
   explanation: string;
   evidence: Evidence[];
   summary: string | null;
+  candidate_name: string | null;
+  email: string | null;
+  phone: string | null;
 }
 
 export interface RankingOut {
@@ -97,4 +100,15 @@ export const api = {
 
   rank: (jobId: number, summaries = false) =>
     request<RankingOut>(`/jobs/${jobId}/rank?summaries=${summaries}`, { method: "POST" }),
+  exportCsv: async (jobId: number, resumeIds: number[] | null): Promise<Blob> => {
+    const token = useAuth.getState().token;
+    const res = await fetch(`${BASE}/jobs/${jobId}/export`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ resume_ids: resumeIds }),
+    });
+    if (res.status === 401 && token) useAuth.getState().logout();
+    if (!res.ok) throw new ApiError(res.status, "Export failed. Try again in a minute.");
+    return res.blob();
+  },
 };

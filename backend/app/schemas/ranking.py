@@ -25,6 +25,9 @@ class RankedCandidate(BaseModel):
     explanation: str
     evidence: list[Evidence]
     summary: str | None = None
+    candidate_name: str | None = None
+    email: str | None = None
+    phone: str | None = None
 
 
 class FailedResume(BaseModel):

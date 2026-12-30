@@ -1,6 +1,6 @@
 {
   "meta": {
-    "timestamp": "2026-12-24T07:35:09+00:00",
+    "timestamp": "2026-12-30T10:12:24+00:00",
     "llm": "gemini/gemini-3.5-flash-lite",
     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
     "n_resumes": 36,
@@ -18,15 +18,15 @@
     "hard": null,
     "heldout": {
       "skills": {
-        "precision": 0.9920318725099602,
-        "recall": 0.996,
-        "f1": 0.9940119760479043,
+        "precision": 0.9920634920634921,
+        "recall": 1.0,
+        "f1": 0.9960159362549801,
         "n_resumes": 36
       },
       "skills_plain_matching": {
-        "precision": 0.8717948717948718,
+        "precision": 0.875,
         "recall": 0.952,
-        "f1": 0.9101338432122371,
+        "f1": 0.9118773946360154,
         "n_resumes": 36
       },
       "experience": {
@@ -67,26 +67,14 @@
         ],
         "years_pred": 5.9,
         "years_truth": 5.9
-      },
-      {
-        "resume_id": "t19",
-        "features": [
-          "aliases"
-        ],
-        "missed": [
-          "jupyter"
-        ],
-        "extra": [],
-        "years_pred": 10.1,
-        "years_truth": 10.1
       }
     ],
     "heldout_by_feature": {
       "aliases": {
         "skills": {
-          "precision": 0.9921259842519685,
-          "recall": 0.9921259842519685,
-          "f1": 0.9921259842519685,
+          "precision": 0.9921875,
+          "recall": 1.0,
+          "f1": 0.996078431372549,
           "n_resumes": 18
         },
         "skills_plain_matching": {
@@ -190,9 +178,9 @@
           "n_resumes": 18
         },
         "skills_plain_matching": {
-          "precision": 0.8768115942028986,
-          "recall": 0.9603174603174603,
-          "f1": 0.9166666666666666,
+          "precision": 0.8823529411764706,
+          "recall": 0.9523809523809523,
+          "f1": 0.916030534351145,
           "n_resumes": 18
         },
         "experience": {

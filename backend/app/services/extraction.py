@@ -26,9 +26,11 @@ RESUME_SYSTEM = (
     "You extract structured data from a resume enclosed in <resume> tags. " + _RULES + " "
     "skills: short names of technical or professional skills, written exactly as they appear in the "
     "resume (keep abbreviations such as JS, CSS, AWS as written). Include skills from the skills "
-    "section AND every skill mentioned in the experience descriptions. Never list job titles, role "
-    "names or general activities such as 'full stack development' as skills, and never infer a skill "
-    "that is not written in the text. "
+    "section AND every skill mentioned in the experience descriptions. Named technologies, protocols "
+    "and architectures count as skills even when the resume says the candidate built or used them "
+    "(for example REST APIs, microservices, GraphQL, OAuth, CI/CD). Never list job titles, role names "
+    "or generic activities such as 'full stack development' or 'debugging' as skills, and never infer "
+    "a skill that is not written in the text. "
     "roles: one entry for every dated job, with start and end as YYYY-MM, and 'present' as the end "
     "of a current role. Include every job even when dates overlap. "
     "years_experience: your best estimate of total professional experience in years "
@@ -107,7 +109,7 @@ def extract_from_text(llm: LLMProvider, text: str, retry: bool = False) -> Resum
     return result
 
 
-EXTRACTION_VERSION = 1  # bump whenever a prompt or an extraction schema changes
+EXTRACTION_VERSION = 2  # bump whenever a prompt or an extraction schema changes
 
 
 def _cached(data: dict[str, Any] | None) -> dict[str, Any] | None:

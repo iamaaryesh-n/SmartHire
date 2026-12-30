@@ -1,6 +1,6 @@
 # SmartHire evaluation report
 
-Run 2026-12-24T07:35:09+00:00 | LLM gemini/gemini-3.5-flash-lite | embeddings sentence-transformers/all-MiniLM-L6-v2 | 36 resumes, 0 extraction failures [] | reference date 2026-01-31 | weights (semantic, skills, experience) [0.4, 0.4, 0.2]
+Run 2026-12-30T10:12:24+00:00 | LLM gemini/gemini-3.5-flash-lite | embeddings sentence-transformers/all-MiniLM-L6-v2 | 36 resumes, 0 extraction failures [] | reference date 2026-01-31 | weights (semantic, skills, experience) [0.4, 0.4, 0.2]
 
 ## Extraction, easy set (templated resumes)
 - not run
@@ -9,13 +9,13 @@ Run 2026-12-24T07:35:09+00:00 | LLM gemini/gemini-3.5-flash-lite | embeddings se
 - not run
 
 ## Extraction, held-out set (not used for tuning) (n=36)
-- Skills, normalized matching: precision 0.992, recall 0.996, F1 0.994
-- Skills, plain matching (no alias map): precision 0.872, recall 0.952, F1 0.910
+- Skills, normalized matching: precision 0.992, recall 1.000, F1 0.996
+- Skills, plain matching (no alias map): precision 0.875, recall 0.952, F1 0.912
 - Experience: accuracy 1.000 within ±0.5 years, MAE 0.000 years
 
 | Trap | n | Skill F1 | Experience accuracy | Experience MAE (years) |
 |---|---|---|---|---|
-| aliases | 18 | 0.992 | 1.000 | 0.000 |
+| aliases | 18 | 0.996 | 1.000 | 0.000 |
 | gap | 12 | 0.988 | 1.000 | 0.000 |
 | no_skills_section | 16 | 1.000 | 1.000 | 0.000 |
 | overlap | 12 | 1.000 | 1.000 | 0.000 |
@@ -25,7 +25,6 @@ Run 2026-12-24T07:35:09+00:00 | LLM gemini/gemini-3.5-flash-lite | embeddings se
 Errors, heldout set (canonical skill keys):
 - t03 ['aliases', 'gap']: missed [], extra ['tf'], years 8.2 vs truth 8.2
 - t06 ['gap', 'present', 'two_column']: missed [], extra ['spring'], years 5.9 vs truth 5.9
-- t19 ['aliases']: missed ['jupyter'], extra [], years 10.1 vs truth 10.1
 
 ## Extraction, prose set (free-form rewrites, LLM-written, code-verified labels)
 - not run

@@ -51,53 +51,57 @@ function Meter({ label, value }: { label: string; value: number }) {
   );
 }
 
-function CandidateRow({ c }: { c: RankedCandidate }) {
+function CandidateRow({ c, checked, onToggle }: { c: RankedCandidate; checked: boolean; onToggle: () => void }) {
   const [open, setOpen] = useState(c.rank === 1);
   return (
-    <li className="border-b border-line">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="grid w-full grid-cols-[2.5rem_1fr_auto] items-start gap-x-4 gap-y-3 py-5 text-left">
-        <span className={`text-3xl font-extrabold leading-none tabular-nums ${c.rank === 1 ? "text-ink" : "text-mute"}`}>
-          {c.rank}
-        </span>
-        <span className="min-w-0">
-          <span className="block truncate font-semibold">{c.display_name}</span>
-          <span className="block text-sm text-mute">
-            {c.years_experience} {c.years_experience === 1 ? "year" : "years"} of experience
+    <li className="flex items-start gap-3 border-b border-line">
+      <input type="checkbox" checked={checked} onChange={onToggle}
+        aria-label={`Select ${c.display_name} for export`} className="mt-7 size-4 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+          className="grid w-full grid-cols-[2.5rem_1fr_auto] items-start gap-x-4 gap-y-3 py-5 text-left">
+          <span className={`text-3xl font-extrabold leading-none tabular-nums ${c.rank === 1 ? "text-ink" : "text-mute"}`}>
+            {c.rank}
           </span>
-        </span>
-        <span className="text-right">
-          <span className="block text-3xl font-extrabold leading-none tabular-nums">{c.score.toFixed(1)}</span>
-          <span className="text-xs text-mute">out of 100</span>
-        </span>
-        <span className="col-span-2 col-start-2 grid grid-cols-3 gap-4">
-          <Meter label="Skills" value={c.breakdown.skills} />
-          <Meter label="Profile" value={c.breakdown.semantic} />
-          <Meter label="Experience" value={c.breakdown.experience} />
-        </span>
-        <span className="col-span-2 col-start-2 flex flex-wrap gap-1.5">
-          {c.matched_required.map((s) => <Chip key={`h${s}`} label={s} kind="have" />)}
-          {c.matched_preferred.map((s) => <Chip key={`p${s}`} label={s} kind="preferred" />)}
-          {c.missing_required.map((s) => <Chip key={`m${s}`} label={s} kind="miss" />)}
-        </span>
-      </button>
-      {open && (
-        <div className="space-y-3 pb-6 pl-14 text-sm">
-          {c.summary && <p className="font-medium">{c.summary}</p>}
-          <p>{c.explanation}</p>
-          {c.evidence.length > 0 ? (
-            <ul className="space-y-2">
-              {c.evidence.map((ev) => (
-                <li key={ev.skill} className="border-l-2 border-signal pl-3 text-mute">
-                  <Highlight text={ev.snippet} term={ev.skill} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-mute">No matching lines to quote from this resume.</p>
-          )}
-        </div>
-      )}
+          <span className="min-w-0">
+            <span className="block truncate font-semibold">{c.display_name}</span>
+            <span className="block text-sm text-mute">
+              {c.years_experience} {c.years_experience === 1 ? "year" : "years"} of experience
+            </span>
+          </span>
+          <span className="text-right">
+            <span className="block text-3xl font-extrabold leading-none tabular-nums">{c.score.toFixed(1)}</span>
+            <span className="text-xs text-mute">out of 100</span>
+          </span>
+          <span className="col-span-2 col-start-2 grid grid-cols-3 gap-4">
+            <Meter label="Skills" value={c.breakdown.skills} />
+            <Meter label="Profile" value={c.breakdown.semantic} />
+            <Meter label="Experience" value={c.breakdown.experience} />
+          </span>
+          <span className="col-span-2 col-start-2 flex flex-wrap gap-1.5">
+            {c.matched_required.map((s) => <Chip key={`h${s}`} label={s} kind="have" />)}
+            {c.matched_preferred.map((s) => <Chip key={`p${s}`} label={s} kind="preferred" />)}
+            {c.missing_required.map((s) => <Chip key={`m${s}`} label={s} kind="miss" />)}
+          </span>
+        </button>
+        {open && (
+          <div className="space-y-3 pb-6 pl-14 text-sm">
+            {c.summary && <p className="font-medium">{c.summary}</p>}
+            <p>{c.explanation}</p>
+            {c.evidence.length > 0 ? (
+              <ul className="space-y-2">
+                {c.evidence.map((ev) => (
+                  <li key={ev.skill} className="border-l-2 border-signal pl-3 text-mute">
+                    <Highlight text={ev.snippet} term={ev.skill} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-mute">No matching lines to quote from this resume.</p>
+            )}
+          </div>
+        )}
+      </div>
     </li>
   );
 }
@@ -111,6 +115,7 @@ export default function JobDetail() {
   const [busy, setBusy] = useState("");
   const [drag, setDrag] = useState(false);
   const [summaries, setSummaries] = useState(false);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
 
   const load = useCallback(async () => {
     try {
@@ -162,10 +167,35 @@ export default function JobDetail() {
     setBusy("Ranking. New resumes are read by the LLM once, then cached.");
     try {
       setResult(await api.rank(id, summaries));
+      setSelected(new Set());
     } catch (err) {
       setErrors([msg(err)]);
     } finally {
       setBusy("");
+    }
+  };
+
+  const toggle = (rid: number) =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (n.has(rid)) n.delete(rid);
+      else n.add(rid);
+      return n;
+    });
+
+  const exportCsv = async () => {
+    setErrors([]);
+    try {
+      const blob = await api.exportCsv(id, selected.size ? [...selected] : null);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const slug = (job?.title ?? "job").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      a.download = `smarthire_${slug}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setErrors([msg(err)]);
     }
   };
 
@@ -224,6 +254,12 @@ export default function JobDetail() {
                 className="rounded-md bg-ink px-4 py-2.5 font-semibold text-paper hover:bg-ink/90 disabled:opacity-50">
                 {result ? "Rank again" : "Rank candidates"}
               </button>
+              {result && (
+                <button onClick={() => void exportCsv()} disabled={!!busy}
+                  className="rounded-md border border-ink px-4 py-2.5 font-semibold hover:bg-ink/5 disabled:opacity-50">
+                  Export CSV ({selected.size ? `${selected.size} selected` : "all"})
+                </button>
+              )}
             </div>
           </div>
 
@@ -249,7 +285,10 @@ export default function JobDetail() {
           {result && (
             <>
               <ol className="mt-4 border-t border-line">
-                {result.ranked.map((c) => <CandidateRow key={c.resume_id} c={c} />)}
+                {result.ranked.map((c) => (
+                  <CandidateRow key={c.resume_id} c={c} checked={selected.has(c.resume_id)}
+                    onToggle={() => toggle(c.resume_id)} />
+                ))}
               </ol>
               {result.failed.length > 0 && (
                 <p className="mt-4 text-sm text-miss">
