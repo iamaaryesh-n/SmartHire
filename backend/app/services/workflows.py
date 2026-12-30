@@ -11,7 +11,7 @@ from app.services import lg
 from app.services.embeddings import Embedder
 from app.services.extraction import ExtractionFailed, extract_job, extract_resume
 from app.services.llm import LLMProvider
-from app.services.ranking import score_candidates
+from app.services.ranking import requirement_outs, score_candidates
 from app.services.summary import summarize
 
 
@@ -80,4 +80,6 @@ def rank_job(db: Session, llm: LLMProvider, embedder: Embedder, job: Job,
             state.update(n[step](state))
         if n["route"](state) == "summarize":
             state.update(n["summarize"](state))
-    return RankingOut(ranked=state.get("ranked", []), failed=state.get("failed", []))
+    jx = state.get("jx")
+    return RankingOut(ranked=state.get("ranked", []), failed=state.get("failed", []),
+                      requirements=requirement_outs(jx) if jx else [])

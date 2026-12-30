@@ -28,6 +28,11 @@ export interface Evidence {
   snippet: string;
 }
 
+export interface Requirement {
+  label: string;
+  options: string[];
+}
+
 export interface RankedCandidate {
   rank: number;
   resume_id: number;
@@ -44,11 +49,13 @@ export interface RankedCandidate {
   candidate_name: string | null;
   email: string | null;
   phone: string | null;
+  requirements_met: boolean[];
 }
 
 export interface RankingOut {
   ranked: RankedCandidate[];
   failed: { resume_id: number; display_name: string }[];
+  requirements: Requirement[];
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {

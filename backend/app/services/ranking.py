@@ -15,7 +15,7 @@ from app.core.config import get_settings
 from app.models import Job, Resume
 from app.repositories import resumes as resumes_repo
 from app.schemas.extraction import JobExtraction, ResumeExtraction
-from app.schemas.ranking import Breakdown, Evidence, FailedResume, RankedCandidate, RankingOut
+from app.schemas.ranking import Breakdown, Evidence, FailedResume, RankedCandidate, RankingOut, RequirementOut
 from app.services.embeddings import Embedder
 from app.services.extraction import ExtractionFailed, extract_job, extract_resume
 from app.services.llm import LLMProvider
@@ -143,6 +143,31 @@ def _similarities(vecs: np.ndarray, query: np.ndarray, dim: int) -> dict[int, fl
     return {i: float(s) for i, s in enumerate(vecs @ query[0])}
 
 
+def requirement_defs(jx: JobExtraction) -> list[tuple[str, list[str]]]:
+    """Stable (label, alternatives) pairs: single skills first, then groups. Mirrors _requirements."""
+    out: list[tuple[str, list[str]]] = []
+    seen: set[str] = set()
+    for s in jx.required_skills:
+        k = skill_key(s)
+        if k and k not in seen:
+            seen.add(k)
+            out.append((s, [s]))
+    for g in jx.required_groups:
+        alts = list(dict.fromkeys(g.any_of))
+        if alts:
+            label = " / ".join(alts[:3]) + (f" +{len(alts) - 3}" if len(alts) > 3 else "")
+            out.append((label, alts))
+    return out
+
+
+def requirement_hits(defs: list[tuple[str, list[str]]], have: set[str]) -> list[bool]:
+    return [any(skill_key(a) in have for a in alts) for _, alts in defs]
+
+
+def requirement_outs(jx: JobExtraction) -> list[RequirementOut]:
+    return [RequirementOut(label=label, options=alts) for label, alts in requirement_defs(jx)]
+
+
 def score_candidates(
     db: Session, embedder: Embedder, jx: JobExtraction, ready: list[tuple[Resume, ResumeExtraction]]
 ) -> list[RankedCandidate]:
@@ -154,6 +179,7 @@ def score_candidates(
     s = get_settings()
     wsum = s.weight_semantic + s.weight_skills + s.weight_experience
     out: list[RankedCandidate] = []
+    defs = requirement_defs(jx)
     for pos, (r, rx) in enumerate(ready):
         name, email, phone = contact_info(r.text)
         have = expand_with_parents({k for k in map(skill_key, rx.skills) if k})
@@ -174,6 +200,7 @@ def score_candidates(
                                  rx.years_experience, jx.min_years_experience),
             evidence=evidence_snippets(r.text, req_flat + pref_m),
             candidate_name=name, email=email, phone=phone,
+            requirements_met=requirement_hits(defs, have),
         ))
     out.sort(key=lambda c: (-c.score, c.resume_id))
     for i, c in enumerate(out, 1):

@@ -12,6 +12,11 @@ class Breakdown(BaseModel):
     experience: float
 
 
+class RequirementOut(BaseModel):
+    label: str
+    options: list[str]
+
+
 class RankedCandidate(BaseModel):
     rank: int
     resume_id: int
@@ -28,6 +33,7 @@ class RankedCandidate(BaseModel):
     candidate_name: str | None = None
     email: str | None = None
     phone: str | None = None
+    requirements_met: list[bool] = []
 
 
 class FailedResume(BaseModel):
@@ -38,3 +44,4 @@ class FailedResume(BaseModel):
 class RankingOut(BaseModel):
     ranked: list[RankedCandidate]
     failed: list[FailedResume]
+    requirements: list[RequirementOut] = []
