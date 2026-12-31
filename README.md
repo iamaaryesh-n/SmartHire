@@ -2,6 +2,8 @@
 
 Resume screening and ranking for recruiters. Paste a job description, upload PDF resumes, and get a ranked list with a per-candidate explanation, evidence lines from the resume, optional AI summaries, and a CSV export.
 
+**Live demo:** https://smarthire-onweb.vercel.app (synthetic data only; registration is closed, and the first request can take about a minute while the free server wakes).
+
 ![Login](docs/login.png)
 ![Ranked results](docs/results.png)
 
@@ -15,7 +17,7 @@ flowchart LR
   RED --> RG["LangGraph resume graph"]
   RG --> LLM["LangChain provider interface (Gemini, Groq)"]
   API --> JG["LangGraph ranking graph"]
-  JG --> EMB["MiniLM embeddings + exact vector search"]
+  JG --> EMB["MiniLM embeddings (ONNX) + exact vector search"]
   API --> DB[("SQLite / PostgreSQL")]
 ```
 
@@ -38,8 +40,19 @@ flowchart LR
 
 - Schema-validated LLM extraction of resumes and job descriptions, cached and versioned
 - Evidence lines per matched skill, a deterministic explanation, optional grounded LLM summaries (numbers in a summary are checked against the data)
+- Search, sort, list and matrix views, and a candidate detail panel
 - Select candidates and export a CSV that opens in Excel (formula-injection protected)
 - Delete-my-data endpoint, per-user data isolation
+
+## Deployment
+
+| Part | Host |
+|---|---|
+| Frontend (React + Vite) | Vercel |
+| Backend (Docker) | Render free web service, 512 MB |
+| Database | Neon PostgreSQL |
+
+The backend runs MiniLM through `fastembed` (ONNX) instead of PyTorch to fit in 512 MB. In a local Docker test with that limit it used about 311 MiB after a ranking. Uploaded PDF files are temporary on the free host; the extracted text is kept in the database.
 
 ## Security and privacy
 
@@ -47,9 +60,10 @@ flowchart LR
 - Every query is scoped to the owner; cross-user access returns 404 (tested)
 - Uploads: PDF magic bytes, size and page limits, random stored file names
 - Prompt injection: fixed system prompts, untrusted text escaped and delimited, schema-validated output, no LLM tools, retry prompts never repeat model output
-- Rate limits, strict CORS, security headers, secrets only in environment variables, resume text never logged
+- Per-visitor and per-user rate limits, strict CORS, security headers, secrets only in environment variables, resume text never logged
+- Registration can be switched off (`ALLOW_REGISTRATION=false`)
 - Emails, phone numbers, profile URLs and the candidate's name are replaced with placeholders before text reaches the LLM (a name heuristic, not guaranteed to catch every name)
-- `pip-audit` and `npm audit` run in CI. One documented exception: Pillow advisory GHSA-rr9w-vmjp-9cg9 has no fixed release; SmartHire never imports Pillow while parsing PDFs, which a test enforces (`backend/tests/test_pillow_unused.py`). Remove the exception once a fix ships.
+- `pip-audit` and `npm audit` run in CI. One documented exception: Pillow advisory GHSA-rr9w-vmjp-9cg9 had no fixed release when added. SmartHire's code never calls the affected `ImageMath` functions, and a test checks that PDF parsing does not load Pillow (`backend/tests/test_pillow_unused.py`).
 
 ## Run locally (Windows)
 
@@ -67,7 +81,8 @@ python -m alembic upgrade head
 python -m uvicorn app.main:app --reload
 ```
 In a second terminal: `cd frontend && npm install && npm run dev`, then open http://localhost:5173.
-Tests: `python -m pytest` from `backend` (99 tests). Docker: `docker compose up --build`, then open http://localhost:8080 (verified on Windows with Docker Desktop; CI also builds both images).
+
+Tests: `python -m pytest` from `backend` (101 tests). Docker: `docker compose up --build`, then open http://localhost:8080.
 
 ## Evaluation
 
@@ -78,7 +93,7 @@ python ..\eval\scripts\generate_hard.py --split heldout    # 36 hard resumes, ne
 python ..\eval\scripts\run_all.py                          # live LLM + embeddings; writes eval/results/report_<run>.md
 python ..\eval\scripts\run_all.py --skip-run --run <saved run file>    # recompute a report without API calls
 ```
-Results (2026-12-30, `gemini-3.5-flash-lite`, `all-MiniLM-L6-v2`), full reports in `eval/results/report_20261230T101224.md` (held-out) and `report_20261230T102515.md` (easy set):
+Results (2026-12-30, `gemini-3.5-flash-lite`), full reports in `eval/results/report_20261230T101224.md` (held-out) and `eval/results/report_20261230T102515.md` (easy set). These runs used `sentence-transformers` for embeddings, before the switch to `fastembed`; the metrics below measure extraction, which does not use embeddings.
 
 | Metric | Result |
 |---|---|
