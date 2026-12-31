@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 
 import { api, Job } from "../api/client";
 
+const card = "rounded-xl border border-line bg-surface shadow-card";
+
 export default function Jobs() {
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [title, setTitle] = useState("");
@@ -38,11 +40,11 @@ export default function Jobs() {
     await load();
   };
 
-  const field = "mt-1.5 w-full rounded-md border border-line bg-white px-3 py-2.5";
+  const field = "mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2.5";
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[22rem_1fr]">
-      <form onSubmit={(e) => void create(e)} className="space-y-4">
+    <div className="grid gap-10 lg:grid-cols-[22rem_1fr] lg:items-start">
+      <form onSubmit={(e) => void create(e)} className={`${card} space-y-4 p-5`}>
         <h2 className="text-xl font-extrabold tracking-tight">New job</h2>
         <label className="block text-sm font-medium">
           Job title
@@ -56,7 +58,7 @@ export default function Jobs() {
             value={description} onChange={(e) => setDescription(e.target.value)} />
         </label>
         {error && <p role="alert" className="text-sm text-miss">{error}</p>}
-        <button className="rounded-md bg-ink px-4 py-2.5 font-semibold text-paper hover:bg-ink/90">Create job</button>
+        <button className="w-full rounded-lg bg-ink px-4 py-2.5 font-semibold text-paper hover:bg-ink/90">Create job</button>
       </form>
 
       <section>
@@ -64,22 +66,24 @@ export default function Jobs() {
         {jobs === null ? (
           <p className="mt-6 text-mute">Loading...</p>
         ) : jobs.length === 0 ? (
-          <p className="mt-6 text-mute">No jobs yet. Paste a job description to start ranking resumes.</p>
+          <div className="mt-6 rounded-xl border border-dashed border-line bg-surface/60 px-6 py-14 text-center">
+            <p className="font-semibold">No jobs yet</p>
+            <p className="mx-auto mt-1 max-w-sm text-sm text-mute">Paste a job description on the left to start ranking resumes.</p>
+          </div>
         ) : (
-          <ul className="mt-6 divide-y divide-line border-y border-line">
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {jobs.map((j) => (
-              <li key={j.id} className="flex items-center justify-between gap-4 py-4">
+              <li key={j.id} className={`${card} flex flex-col justify-between p-5 transition-shadow hover:shadow-lift`}>
                 <div className="min-w-0">
-                  <Link to={`/jobs/${j.id}`} className="block truncate text-lg font-semibold hover:text-signal">
-                    {j.title}
-                  </Link>
-                  <p className="text-sm text-mute">
+                  <Link to={`/jobs/${j.id}`} className="block truncate text-lg font-bold hover:text-signal">{j.title}</Link>
+                  <p className="mt-1 text-sm text-mute">
                     Created {new Date(j.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}
                   </p>
                 </div>
-                <button onClick={() => void remove(j.id)} className="text-sm text-miss hover:underline">
-                  Delete
-                </button>
+                <div className="mt-6 flex items-center justify-between border-t border-line pt-3">
+                  <Link to={`/jobs/${j.id}`} className="text-sm font-semibold text-signal hover:underline">Open job</Link>
+                  <button onClick={() => void remove(j.id)} className="text-sm text-miss hover:underline">Delete</button>
+                </div>
               </li>
             ))}
           </ul>
