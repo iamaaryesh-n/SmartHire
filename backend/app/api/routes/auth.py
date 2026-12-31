@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import AUTH_LIMIT, CurrentUser, DbDep
+from app.core.config import get_settings
 from app.core.security import DUMMY_HASH, create_access_token, hash_password, verify_password
 from app.repositories import resumes as resumes_repo
 from app.repositories import users as users_repo
@@ -13,6 +14,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED, dependencies=AUTH_LIMIT)
 def register(body: RegisterIn, db: DbDep) -> UserOut:
+    if not get_settings().allow_registration:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Registration is closed")
     email = body.email.lower()
     if users_repo.get_by_email(db, email):
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")

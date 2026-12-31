@@ -57,7 +57,8 @@ EmbedDep = Annotated[Embedder, Depends(get_embed)]
 def limit_by_ip(name: str, setting: str) -> Callable[[Request], None]:
     def dep(request: Request) -> None:
         s = get_settings()
-        ip = request.client.host if request.client else "unknown"
+        ip = request.headers.get(s.client_ip_header) if s.client_ip_header else None
+        ip = ip or (request.client.host if request.client else "unknown")
         ratelimit.check(f"{name}:ip:{ip}", getattr(s, setting), s.rate_limit_window_seconds)
 
     return dep

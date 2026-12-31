@@ -9,6 +9,7 @@ services:
       CORS_ORIGINS: '["http://localhost:8080"]'
     volumes: [appdata:/data]
     ports: ["8000:8000"]
+    mem_limit: 512m
   frontend:
     build:
       context: .

@@ -36,6 +36,13 @@ class Settings(BaseSettings):
     reference_date: str = ""  # ISO date; empty means today. Pinned in evaluation for reproducibility.
     redact_pii: bool = True
     summary_top_n: int = 5
+    client_ip_header: str = ""
+    allow_registration: bool = True
+
+    @field_validator("database_url")
+    @classmethod
+    def _driver(cls, v: str) -> str:
+        return v.replace("postgresql://", "postgresql+psycopg://", 1)
 
     @field_validator("jwt_secret")
     @classmethod
